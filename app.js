@@ -7,7 +7,7 @@ const $ = id => document.getElementById(id);
 const servicePhotos = {
   white: {src:'assets/item-02.jpg',label:'White socket installation'},
   metal: {src:'assets/item-03.jpg',label:'Metal-finish socket installation'},
-  lights: {src:'assets/item-04-white-pendant.jpg',label:'Lighting and ventilation'},
+  lights: {src:'assets/item-04.jpg',label:'Lighting and ventilation'},
   showers: {src:'assets/item-05.jpg',label:'Electric shower installation'},
   cookers: {src:'assets/item-22.jpg',label:'Electric cooker connection'},
   cable: {src:'assets/cable-supply.jpg',label:'Electrical cable supply'},
@@ -71,7 +71,6 @@ function fittingList() {
 }
 function renderSelection() {
   const board=service==='boards', wallQuote=service==='lights'&&lightingGroup==='wall'&&!lightingItemIds('wall').length, quoteOnly=['cable','cctv'].includes(service)||wallQuote;
-  $('route-panel').hidden=board;
   const lighting=service==='lights';
   $('lighting-group-config').hidden=!(lighting||service==='automation');
   $('automation-choice').hidden=!lighting;
@@ -117,7 +116,7 @@ function renderSelection() {
     for(const f of fittingList()) {
       if(lighting&&f.id==='33')$('product-grid').append(element('h3','Lighting controls','lighting-control-heading'));
       const button=element('button',undefined,'product');button.type='button';button.setAttribute('aria-pressed',String(f.id===selected));
-      const image=element('img',undefined,'product-photo');image.src=f.id==='4'?'assets/item-04-white-pendant.jpg':`assets/item-${f.id.padStart(2,'0')}.jpg`;image.alt='';image.loading='lazy';image.width=512;image.height=512;
+      const image=element('img',undefined,'product-photo');image.src=`assets/item-${f.id.padStart(2,'0')}.jpg`;image.alt='';image.loading='lazy';image.width=512;image.height=512;
       button.append(image,element('span',f.name),element('span',money(f[f.customerOnly?'customer':$('supply').value]),'product-price'));
       if(securityLightIds.includes(f.id))button.append(element('span','Automation add-on available for this product','automation-badge'));
       if(f.customerOnly)button.append(element('small','Illustrative fitting · you supply the light','muted'));

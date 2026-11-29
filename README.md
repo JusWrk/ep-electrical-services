@@ -41,7 +41,3 @@ Lighting is organised into Wall, Ceiling, Security (with PIR) and Flood (without
 Fuseboard choices now extend to 21 ways, using the existing matrix totals including testing and certification. All 18 sizes have a matching JPG advert.
 
 Fresh visits start with an empty project at £0; explicit shared project links restore their selected work. Pick your requirement now includes single and double socket fronts. Automation is available as its own service and as an optional £40 add-on per named lighting group; repeated fittings in the same named group do not add the automation charge again. Requested switch type and switch locations are recorded with the lighting group; switching prices await confirmation and are excluded from the estimate.
-
-The top header shows a teal phone icon next to the clickable phone number. WebNest credit remains in the footer and quotations.
-
-The cable route builder is hidden while Fuseboards is selected. Other services retain routing, and route sections already added to a mixed project are preserved.
