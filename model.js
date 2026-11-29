@@ -1,10 +1,10 @@
 import {socketIds,isLightingItem} from './project-options.js?v=20261127-controls-v1';
 import { data } from './data.js?v=20261127-controls-v1';
 export const money = value => new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', maximumFractionDigits: 2 }).format(value);
-export const example = () => ({ version: 1, cart: [], routes: [], location: 0, area: 'Living room', materials: 'included', cableRate: 0, allowance: 0, extras: 0, testing: 0, vat: 0 });
+export const example = () => ({ version: 1, cart: [], routes: [], location: 0, area: 'Living room', additionalDescription: '', rewireNotes: '', projectType: '', jobReference: '', houseNumber: '', postcode: '', materials: 'included', cableRate: 0, allowance: 0, extras: 0, testing: 0, vat: 0 });
 const finite = (value, min, max) => Number.isFinite(value) && value >= min && value <= max;
 export function validState(s) {
-  return s?.version === 1 && Array.isArray(s.cart) && s.cart.length <= 50 && s.cart.every(i => validOptions(i) && Number.isInteger(i.qty) && finite(i.qty, 1, 100) && (i.type === 'board' ? data.boards.some(b => b.ways === i.ways && b.ways <= 21) : i.type === 'fitting' && data.fixed.some(f => f.id === i.id && (!f.customerOnly || i.supply === 'customer')) && ['supply','customer'].includes(i.supply) && ['new','replace'].includes(i.mode))) && Array.isArray(s.routes) && s.routes.length <= 30 && s.routes.every(r => data.routes.some(d => d.id === r.id) && finite(r.metres, 0, 10000) && Number.isInteger(r.cables) && finite(r.cables,1,100)) && Number.isInteger(s.location) && data.travel[s.location] && data.areas.includes(s.area) && ['included','extra'].includes(s.materials) && ['cableRate','allowance','extras','testing','vat'].every(k => finite(s[k],0,k==='vat'?100:100000));
+  return s?.version === 1 && ['additionalDescription','rewireNotes'].every(k=>s[k]===undefined||(typeof s[k]==='string'&&s[k].length<=1000)) && (s.projectType===undefined||['','rewire'].includes(s.projectType)) && ['jobReference','houseNumber','postcode'].every(k=>s[k]===undefined||(typeof s[k]==='string'&&s[k].length<=(k==='postcode'?12:100))) && Array.isArray(s.cart) && s.cart.length <= 50 && s.cart.every(i => validOptions(i) && Number.isInteger(i.qty) && finite(i.qty, 1, 100) && (i.type === 'board' ? data.boards.some(b => b.ways === i.ways && b.ways <= 21) : i.type === 'fitting' && data.fixed.some(f => f.id === i.id && (!f.customerOnly || i.supply === 'customer')) && ['supply','customer'].includes(i.supply) && ['new','replace'].includes(i.mode))) && Array.isArray(s.routes) && s.routes.length <= 30 && s.routes.every(r => data.routes.some(d => d.id === r.id) && finite(r.metres, 0, 10000) && Number.isInteger(r.cables) && finite(r.cables,1,100)) && Number.isInteger(s.location) && data.travel[s.location] && data.areas.includes(s.area) && ['included','extra'].includes(s.materials) && ['cableRate','allowance','extras','testing','vat'].every(k => finite(s[k],0,k==='vat'?100:100000));
 }
 function validOptions(i){return (i.groupName===undefined||(typeof i.groupName==='string'&&i.groupName.length<=80))&&(i.switchesRequired===undefined||typeof i.switchesRequired==='boolean')&&(!i.switchesRequired||(isLightingItem(i.id)&&Number.isInteger(i.switchLocations)&&finite(i.switchLocations,1,10)&&['Standard','Dimmer','Smart'].includes(i.switchType)));}
 export function itemDetails(item) {
@@ -30,7 +30,7 @@ export function calculate(s) {
   const active = s.cart.length > 0 || metres > 0 || s.extras > 0 || s.testing > 0;
   const travel = active ? data.travel[s.location].price : 0;
   const subtotal = fittings + routing + cable + travel + s.extras + s.testing;
-  const vat = subtotal*s.vat/100;
+  const vat = 0;
   return { items, routeLines, fittings, routing, metres, cableMetres, cable, travel, subtotal, vat, total: subtotal+vat, active, switchingPending:s.cart.some(item=>item.switchesRequired) };
 }
 
@@ -53,4 +53,46 @@ export function routeMix(routes) {
   const ranked = [...shares].sort((a, b) => b.remainder - a.remainder);
   for (let index = 0; index < unallocated; index++) ranked[index].tenths += 1;
   return shares.map(share => ({ id: share.id, name: share.name, percentage: share.tenths / 10 }));
+}
+
+export function jobDetails(s) {
+  return [`Job reference: ${s.jobReference?.trim()||'Not provided'}`,`Job address: ${[s.houseNumber?.trim(),s.postcode?.trim().toUpperCase()].filter(Boolean).join(', ')||'Not provided'}`];
+}
+
+export function quoteItems(cart) {
+  const rows=[], grouped=new Map();
+  for(const item of cart){
+    if(item.type!=='fitting'||!socketIds.includes(item.id)){rows.push({...item});continue;}
+    const key=JSON.stringify([item.id,item.supply,item.mode]);
+    if(grouped.has(key))grouped.get(key).qty+=item.qty;
+    else {const row={...item};grouped.set(key,row);rows.push(row);}
+  }
+  return rows;
+}
+export function normaliseProject(s) {
+  return {...s,extras:s.extras+s.testing,testing:0,vat:0,additionalDescription:s.additionalDescription|| (s.testing?'Previously agreed additional work':''),rewireNotes:s.rewireNotes||'',projectType:s.projectType||''};
+}
+
+export function quotationBlocks(s, date=new Date().toLocaleDateString('en-GB')) {
+  const result=calculate(s), blocks=[{text:`${data.travel[s.location].name} · ${s.area} · ${date}`},...jobDetails(s).map(text=>({text}))];
+  if(s.projectType==='rewire')blocks.push({text:'House rewire scope · subject to survey and complete design confirmation'});
+  if(s.rewireNotes)blocks.push({text:`House rewire notes: ${s.rewireNotes}`});
+  blocks.push({kind:'heading',text:'Selected items'});
+  if(!s.cart.length)blocks.push({text:'No fittings or fuseboard packages added. Choose a product and press Add to project to include it.'});
+  for(const item of quoteItems(s.cart)){
+    const d=itemDetails(item),name=`${item.qty} × ${d.name}`;
+    blocks.push({kind:'item',name,basis:d.basis,price:d.total,item,text:`${name}\n${d.basis}\n${money(d.total)}`,socketId:item.type==='fitting'&&socketIds.includes(item.id)?item.id:undefined,qty:item.qty});
+  }
+  const routes=routeMix(result.routeLines);
+  if(routes.length){
+    const descriptions={'2':'using existing cabling','3':'clipped on the surface','4':'in conduit or trunking','5':'SWA cleated','6':'chased into walls, including making good','7':'through framed plasterboard','8':'through dot-and-dab plasterboard','9':'under floorboards','10':'through soft ground with SWA','11':'through the loft','12':'through saw-cut ground, including backfill'};
+    blocks.push({kind:'heading',text:'Included routing · estimated mix'});
+    for(const r of routes)blocks.push({text:`${r.percentage}% ${descriptions[r.id]||r.name}`});
+    blocks.push({text:'Included in the project total. Route mix confirmed at survey.'});
+  }
+  for(const [name,basis,price] of [['Cable materials allowance','',result.cable],['Travel','',result.travel],['Agreed additional works',s.additionalDescription||'Description to be confirmed',s.extras]]){
+    if(price||(name==='Agreed additional works'&&s.additionalDescription))blocks.push({kind:'item',name,basis,price,text:`${name}\n${basis}\n${money(price)}`});
+  }
+  blocks.push({kind:'total',name:result.switchingPending?'Estimated total (excludes switching)':'Estimated total',price:result.total,text:`${result.switchingPending?'Estimated total (excludes switching)':'Estimated total'}\n${money(result.total)}`});
+  return blocks;
 }

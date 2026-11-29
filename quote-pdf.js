@@ -35,10 +35,23 @@ export async function buildQuotePdf(PDFLib, quote, logoBytes) {
   }
   newPage();
   paragraph('PROJECT ESTIMATE',{font:bold,size:17,color:teal,gap:16});
-  if(quote.customer)paragraph(`Customer / project: ${quote.customer}`,{font:bold});
+  if(quote.customer)paragraph(`Customer: ${quote.customer}`,{font:bold});
+  if(quote.phone)paragraph(`Phone: ${quote.phone}`);
   if(quote.contact)paragraph(`Contact: ${quote.contact}`);
-  if(quote.reference)paragraph(`Reference: ${quote.reference}`);
-  for(const block of quote.blocks)paragraph(block,{font:block.startsWith('Estimated total')?bold:regular,size:block.startsWith('Estimated total')?15:11,gap:13});
+  if(quote.reference&&!quote.blocks.some(block=>(typeof block==='string'?block:block.text).startsWith('Job reference:')))paragraph(`Reference: ${quote.reference}`);
+  for(const line of quote.attendance||[])paragraph(line,{size:10,gap:6});
+  const socketImages={};
+  for(const [id,bytes] of Object.entries(quote.socketImages||{}))socketImages[id]=await pdf.embedJpg(bytes);
+  for(const block of quote.blocks){
+    const text=typeof block==='string'?block:block.text;
+    paragraph(text,{font:text.startsWith('Estimated total')?bold:regular,size:text.startsWith('Estimated total')?15:11,gap:13});
+    const picture=socketImages[block.socketId];
+    if(picture){
+      const count=Math.min(block.qty,40);
+      for(let start=0;start<count;start+=12){if(y<120)newPage();for(let n=start;n<Math.min(start+12,count);n++)page.drawImage(picture,{x:44+(n-start)*40,y:y-34,width:34,height:34});y-=42;}
+      if(block.qty>40)paragraph(`+ ${block.qty-40} more sockets`,{size:9});
+    }
+  }
   paragraph(quote.scope,{size:10,gap:12});
   const pages=pdf.getPages();
   pages.forEach((p,i)=>{

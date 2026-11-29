@@ -41,3 +41,23 @@ Lighting is organised into Wall, Ceiling, Security (with PIR) and Flood (without
 Fuseboard choices now extend to 21 ways, using the existing matrix totals including testing and certification. All 18 sizes have a matching JPG advert.
 
 Fresh visits start with an empty project at £0; explicit shared project links restore their selected work. Pick your requirement now includes single and double socket fronts. Automation is available as its own service and as an optional £40 add-on per named lighting group; repeated fittings in the same named group do not add the automation charge again. Requested switch type and switch locations are recorded with the lighting group; switching prices await confirmation and are excluded from the estimate.
+
+The top header shows a teal phone icon next to the clickable phone number. WebNest credit remains in the footer and quotations.
+
+The cable route builder is hidden while Fuseboards is selected. Other services retain routing, and route sections already added to a mixed project are preserved.
+
+Job details: reference, house number/name and postcode are included in project links, quotation, print/PDF and acceptance email. Name, phone and email are entered in the quotation acceptance form and are not stored in project links. Acceptance requires contact details and a job address; the customer still sends the prepared email.
+
+Banner updated to the supplied electric-work-by-juswrk montage. Full 4:1 photo strip with teal copy below keeps all project photos visible on desktop and mobile.
+
+Fresh visits and Start over open the Fuseboards selector at 12 ways, with an empty £0 project until an item is added. Shared project links retain their selected services. Pale green interface fills changed to white; teal selection outlines and primary buttons retained.
+
+29 Nov: agreed additional works description and amount replace VAT/testing controls. VAT is no longer added. Legacy testing amounts migrate into agreed works when a shared project opens. Lighting and showers use a single selected image with power/rating dropdown. Quotations group matching sockets by supply and installation mode and show mini pictures on screen, print and PDF (up to 40, then a count). House rewire tab is a scope builder across existing services; final completeness and pricing require survey. No cabling rates changed.
+
+Quotation screen, PDF, print and acceptance email now share explicit blocks generated directly from project data, including every added item and routing. Route-only projects show an explicit no-products-added message. Portrait introduction background changed to white, with teal text/logo.
+
+Header call-out classifier: urgent phone attendance, non-emergency faults, preferred date/time or flexible availability. Enquiries prepare an email for the customer to send; no auto-send, appointment or fixed charges implied. Emergency option offers direct phone contact.
+
+Acceptance now captures optional requested work date, access start/end and access notes. Dates/times are included in the acceptance email, PDF and printed quotation. Overnight windows are labelled as ending next day. Requested attendance needs confirmation.
+
+Header includes a WhatsApp chat link beside 07799 123 067, opening wa.me/447799123067 without automatically sending a message. Red call-out button opens all four attendance options.
