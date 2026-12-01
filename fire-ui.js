@@ -1,0 +1,13 @@
+import {firePanels,fireDevices,firePrice,fireSummary} from './fire-pricing.js?v=20261201-fire-zones';
+const $=id=>document.getElementById(id),money=value=>new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP',maximumFractionDigits:0}).format(value);
+for(const panel of firePanels){const option=document.createElement('option');option.value=panel.id;option.textContent=panel.name+(panel.equipment===null?' · price on enquiry':'');$('fire-panel').append(option);}
+for(const device of fireDevices){const label=document.createElement('label');label.textContent=device.name;const input=document.createElement('input');input.type='number';input.min='0';input.max='500';input.step='1';input.value='0';input.id='fire-'+device.id;input.inputMode='numeric';label.htmlFor=input.id;label.append(input);$('fire-device-inputs').append(label);input.addEventListener('input',render);}
+function render(){try{
+  const result=firePrice($('fire-panel').value,Object.fromEntries(fireDevices.map(device=>[device.id,Number($('fire-'+device.id).value)])));
+  $('fire-result').replaceChildren();const price=document.createElement('strong');price.className='commercial-price';price.textContent=result.pending?'Panel price to be confirmed':money(result.total)+' fitted estimate';$('fire-result').append(price);
+  const copy=document.createElement('p');copy.textContent=result.pending?'Your additional devices are priced below; the panel package and fitting need a separate figure before a complete system total can be shown.':`Panel, batteries, package sounders and ${result.panel.cableMetres} m cable: ${money(result.panel.equipment)}. Package fitting: ${money(result.panel.fitting)}.`;$('fire-result').append(copy);
+  for(const device of result.devices.filter(device=>device.qty)){const row=document.createElement('p');row.className='cost-line';const name=document.createElement('span'),cost=document.createElement('strong');name.textContent=`${device.qty} × ${device.name.toLowerCase()}`;cost.textContent=money(device.total);row.append(name,cost);$('fire-result').append(row);}
+  if(result.pending){const subtotal=document.createElement('p');subtotal.textContent=`Priced additional devices only: ${money(result.deviceTotal)} — excludes panel package and fitting.`;$('fire-result').append(subtotal);}
+  $('fire-enquire').href='mailto:4siteonline@gmail.com?subject='+encodeURIComponent('Juswrk commercial fire-system enquiry')+'&body='+encodeURIComponent(fireSummary(result)+'\n\nBusiness / site name:\nAddress and postcode:\nYour name and phone:\nExisting system / plans:\nAccess arrangements:\n');$('fire-enquire').hidden=false;
+}catch(error){$('fire-result').textContent=error.message;$('fire-enquire').hidden=true;}}
+$('fire-panel').addEventListener('change',render);render();

@@ -1,9 +1,11 @@
+import {roomPoints,pointLabel,emptyRoom,validRoom,roomSummary,roomPrice,roomPriceBasis,heatingPrice,rewireTotalLabel,rewireCircuits,rewireCircuitSummary,roomWorkArea} from './rewire.js?v=20261201-work-area';
+import {projectProgress} from './progress.js?v=20261201-work-area';
 import {attendanceRequest,attendanceError} from './acceptance.js?v=20261129-access-times';
 import {socketIds,isLightingItem,securityLightIds,addProjectSelection,removeProjectSelection} from './project-options.js?v=20261127-controls-v1';
 import { lightingGroups, fanItems, lightingItemIds } from './lighting.js?v=20261127-controls-v1';
 import { buildQuotePdf } from './quote-pdf.js?v=20261129-access-times';
 import { data } from './data.js?v=20261127-controls-v1';
-import { example, validState, itemDetails, calculate, routeMix, money, jobDetails, quoteItems, normaliseProject, quotationBlocks } from './model.js?v=20261129-quote-items';
+import { example, validState, itemDetails, calculate, routeMix, money, jobDetails, quoteItems, normaliseProject, quotationBlocks } from './model.js?v=20261201-work-area';
 const $ = id => document.getElementById(id);
 const servicePhotos = {
   white: {src:'assets/item-02.jpg',label:'White socket installation'},
@@ -18,6 +20,13 @@ const categories = [ ['sockets','Sockets'], ['rewire','House rewire'], ['boards'
 let state = example();
 let service = 'boards', selected = '2', mode = 'replace', boardSize = 12;
 let isExample = false;
+let viewedQuoteKey='', preparedAgreementKey='';
+function agreementKey(){return JSON.stringify([state,requestedAttendance(),...['customer-name','customer-phone','customer-contact'].map(id=>$(id).value)]);}
+function renderProgress(){
+  const progress=projectProgress(state,{viewed:viewedQuoteKey===JSON.stringify(state),prepared:!!preparedAgreementKey&&preparedAgreementKey===agreementKey()});
+  for(const dial of document.querySelectorAll('[data-progress-dial]')){dial.style.setProperty('--progress',progress.value+'%');dial.setAttribute('aria-valuenow',progress.value);dial.querySelector('.progress-number').textContent=progress.value+'%';const panel=dial.closest('.project-progress');panel.querySelector('.progress-label').textContent=progress.label;panel.querySelector('.progress-detail').textContent=progress.detail;}
+}
+
 let lightingGroup = 'ceiling';
 let supplyPreference = 'supply';
 function element(tag, text, className) { const el = document.createElement(tag); if(text !== undefined) el.textContent=text; if(className) el.className=className; return el; }
@@ -73,7 +82,7 @@ function fittingList() {
 }
 function renderSelection() {
   const board=service==='boards', wallQuote=service==='lights'&&lightingGroup==='wall'&&!lightingItemIds('wall').length, quoteOnly=['cable','cctv','rewire'].includes(service)||wallQuote;
-  $('route-panel').hidden=board;
+  $('route-panel').hidden=board||service==='rewire';
   const lighting=service==='lights', dropdown=lighting||service==='showers';
   $('rewire-planner').hidden=service!=='rewire';$('power-selector').hidden=!dropdown;
   $('lighting-group-config').hidden=!(lighting||service==='automation');
@@ -105,7 +114,7 @@ function renderSelection() {
   document.querySelector('.section-heading .pill').hidden=quoteOnly;
   document.querySelector('.section-heading .pill').textContent=service==='automation'?'£40 per group or cluster':customerOnly?'Installation only · customer supplied':'Supply & installation';
   for(const b of $('socket-mode').querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
-  if(service==='rewire')return;
+  if(service==='rewire'){renderRooms();return;}
   if(quoteOnly) {
     $('quote-service').textContent=wallQuote?'Wall light installation':service==='cable'?'Cable supply':'CCTV installation';
     $('quote-service-copy').textContent=wallQuote?'You supply the decorative wall lights. Installation is £15 per fitting, with cable routing added separately.':service==='cable'?'Tell us the cable type, size and length you need. Call for a supply quote.':'Tell us the areas you want covered and whether you already have a system. Call for a tailored quote.';
@@ -177,6 +186,7 @@ function renderRoutes() {
 function bounded(input,min,max,integer=false) { const value=Number(input.value);return Math.min(max,Math.max(min,Number.isFinite(value)?integer?Math.round(value):value:min)); }
 function costLine(parent,label,cost) { const row=element('div',undefined,'cost-line');row.append(element('span',label),element('strong',money(cost)));parent.append(row); }
 function renderEstimate() {
+  renderProgress();
   const result=calculate(state);isExample=isExample&&state.cart.length>0;
   $('example-note').hidden=!isExample;$('cart').replaceChildren();
   state.cart.forEach((item,index)=>{
@@ -184,17 +194,19 @@ function renderEstimate() {
     top.append(element('span',`${item.qty} × ${detail.name}`),element('strong',money(detail.total)));row.append(top,element('p',detail.basis));
     const remove=element('button','Remove','remove');remove.type='button';remove.setAttribute('aria-label',`Remove ${detail.name}`);remove.addEventListener('click',()=>{state.cart=removeProjectSelection(state.cart,index);isExample=false;renderEstimate();renderSelection();});row.append(remove);$('cart').append(row);
   });
+  for(const room of state.rooms||[]){const row=element('div',undefined,'cart-item');row.append(element('strong',room.name),element('p',roomSummary(room)),element('p',roomPriceBasis(room)),element('strong',money(roomPrice(room).total)));$('cart').append(row);}
   $('breakdown').replaceChildren();costLine($('breakdown'),'Shared route installation',result.routing);
   if(state.materials==='extra')costLine($('breakdown'),'Cable materials allowance',result.cable);
   costLine($('breakdown'),'Travel',result.travel);
   if(state.extras)costLine($('breakdown'),'Agreed additional works',state.extras);
 
-  $('grand-total').textContent=money(result.total);$('grand-total').previousElementSibling.textContent=result.switchingPending?'Estimated total (excludes switching)':'Estimated total';$('switching-pending').hidden=!result.switchingPending;$('route-total').textContent=`${result.metres} m route · ${result.cableMetres} m cable`;
+  $('grand-total').textContent=money(result.total);$('grand-total').previousElementSibling.textContent=rewireTotalLabel(result);$('switching-pending').hidden=!result.switchingPending;$('route-total').textContent=`${result.metres} m route · ${result.cableMetres} m cable`;
   $('empty-note').textContent=!result.active?'Add fittings or route sections to build your estimate.':'';
   $('view-quote').disabled=!result.active;$('share').disabled=!result.active;
   $('rate-label').hidden=state.materials!=='extra';
 }
 function syncInputs() {
+  renderRooms();
   for(const [id,key] of [['reference','jobReference'],['house-number','houseNumber'],['postcode','postcode'],['additional-description','additionalDescription'],['rewire-notes','rewireNotes']])$(id).value=state[key]||'';
   $('location').value=state.location;$('area').value=state.area;$('material-mode').value=state.materials;
   for(const [id,key] of [['cable-rate','cableRate'],['allowance','allowance'],['extras','extras']])$(id).value=state[key];
@@ -216,7 +228,7 @@ for(const [id,key] of [['reference','jobReference'],['house-number','houseNumber
 $('postcode').addEventListener('change',()=>{state.postcode=$('postcode').value.trim().toUpperCase();$('postcode').value=state.postcode;});
 $('material-mode').addEventListener('change',()=>{state.materials=$('material-mode').value;renderEstimate();});
 for(const [id,key,max] of [['cable-rate','cableRate',100000],['allowance','allowance',100000],['extras','extras',100000]])$(id).addEventListener('input',()=>{state[key]=bounded($(id),0,max);renderEstimate();});
-$('reset').addEventListener('click',()=>{service='boards';boardSize=12;state={...example(),cart:[],routes:[],location:0,materials:'included',cableRate:0,allowance:0,extras:0,testing:0,vat:0};isExample=false;for(const id of ['customer-name','customer-phone','customer-contact','requested-date','access-start','access-end','access-notes'])$(id).value='';$('light-automation').checked=false;$('light-switches').checked=false;$('light-group-name').value='';$('switch-locations').value='1';$('quantity').value='1';history.replaceState(null,'',location.pathname+location.search);renderSelection();syncInputs();renderRoutes();renderEstimate();notice('Ready for a new project.');});
+$('reset').addEventListener('click',()=>{closeRoomEditor();viewedQuoteKey='';preparedAgreementKey='';service='boards';boardSize=12;state={...example(),cart:[],routes:[],location:0,materials:'included',cableRate:0,allowance:0,extras:0,testing:0,vat:0};isExample=false;for(const id of ['customer-name','customer-phone','customer-contact','requested-date','access-start','access-end','access-notes'])$(id).value='';$('light-automation').checked=false;$('light-switches').checked=false;$('light-group-name').value='';$('switch-locations').value='1';$('quantity').value='1';history.replaceState(null,'',location.pathname+location.search);renderSelection();syncInputs();renderRoutes();renderEstimate();notice('Ready for a new project.');});
 $('share').addEventListener('click',async()=>{
   const url=new URL(location.href);url.hash='project='+encodeURIComponent(JSON.stringify(state));
   try { await navigator.clipboard.writeText(url.href);history.replaceState(null,'',url.href);notice('Project link copied. You can paste it into Facebook or a message.'); }
@@ -237,12 +249,12 @@ function renderQuotation(){
     else $('quote-content').append(element(block.kind==='heading'?'h3':'p',block.text));
   }
 }
-$('view-quote').addEventListener('click',()=>{const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());$('requested-date').min=['year','month','day'].map(type=>parts.find(part=>part.type===type).value).join('-');$('quote-status').textContent='';renderQuotation();$('quotation').showModal();});
+$('view-quote').addEventListener('click',()=>{const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());$('requested-date').min=['year','month','day'].map(type=>parts.find(part=>part.type===type).value).join('-');$('quote-status').textContent='';renderQuotation();$('quotation').showModal();viewedQuoteKey=JSON.stringify(state);preparedAgreementKey='';renderProgress();});
 $('close-quote').addEventListener('click',()=>$('quotation').close());$('print-quote').addEventListener('click',()=>{renderQuotation();window.print();});
 function requestedAttendance(){return {date:$('requested-date').value,start:$('access-start').value,end:$('access-end').value,notes:$('access-notes').value.trim()};}
 $('accept-quote').addEventListener('click',()=>{
   const name=$('customer-name').value.trim(),phone=$('customer-phone').value.trim(),contact=$('customer-contact').value.trim();
-  if(!name||!phone||!contact){$('quote-status').textContent='Add your name, phone number and email address before accepting.';(!name?$('customer-name'):!phone?$('customer-phone'):$('customer-contact')).focus();return;}
+  if(!name||!phone||!contact){$('quote-status').textContent='Add your name, phone number and email address to agree the scope and request attendance.';(!name?$('customer-name'):!phone?$('customer-phone'):$('customer-contact')).focus();return;}
   if(phone.replace(/[^0-9]/g,'').length<7){$('quote-status').textContent='Enter a phone number so we can contact you about the job.';$('customer-phone').focus();return;}
   if(!state.houseNumber?.trim()||!state.postcode?.trim()){$('quotation').close();$('quote-status').textContent='';notice('Add the house number or name and postcode, then reopen your quotation to accept.');(!state.houseNumber?.trim()?$('house-number'):$('postcode')).focus();return;}
   if(!$('customer-contact').checkValidity()){$('customer-contact').reportValidity();return;}
@@ -251,16 +263,17 @@ $('accept-quote').addEventListener('click',()=>{
   for(const id of ['requested-date','access-start','access-end'])if(!$(id).checkValidity()){$(id).reportValidity();return;}
   const reference=$('reference').value.trim();
   const body=[
-    'QUOTATION ACCEPTANCE REQUEST',
-    'I would like to proceed with the electrical work below, subject to site survey and final confirmation.',
+    'SCOPE AGREEMENT AND ATTENDANCE REQUEST',
+    'This is the intended outcome and the estimate includes the work and materials we currently expect to need. We will review the job together on commencement and agree any quotation adjustment, up or down, before the affected work proceeds.',
     '',`Customer: ${name}`,`Phone: ${phone}`,`Customer email (copied): ${contact}`,`Reference: ${reference||'Not provided'}`,
     `Date: ${new Date().toLocaleString('en-GB')}`,'',...attendanceRequest(schedule),'',
     ...quotationBlocks(state).map(block=>block.text),
     '',$('quotation').querySelector('.scope').textContent,
     '',`Project link: ${location.href.split('#')[0]}#project=${encodeURIComponent(JSON.stringify(state))}`,
   ].join('\n');
-  $('quote-status').textContent='Your acceptance email is ready. Tap Send in Gmail or your email app. The message is addressed to Juswrk with your email in CC so you both receive a copy. Attach your saved PDF if needed. It has not been sent yet.';
-  window.location.href=`mailto:4siteonline@gmail.com?cc=${encodeURIComponent(contact)}&subject=${encodeURIComponent('Juswrk quotation acceptance'+(reference?' - '+reference:''))}&body=${encodeURIComponent(body)}`;
+  $('quote-status').textContent='Your scope agreement email is ready. Tap Send in Gmail or your email app. The message is addressed to Juswrk with your email in CC so you both receive a copy. Attach your saved PDF if needed. It has not been sent yet.';
+  preparedAgreementKey=agreementKey();renderProgress();
+  window.location.href=`mailto:4siteonline@gmail.com?cc=${encodeURIComponent(contact)}&subject=${encodeURIComponent('Juswrk scope agreement and attendance request'+(reference?' - '+reference:''))}&body=${encodeURIComponent(body)}`;
 });
 async function quotationFile() {
   const quote={
@@ -305,6 +318,40 @@ $('email-quote').addEventListener('click',async()=>{
   }catch(error){if(error.name!=='AbortError')$('quote-status').textContent='Sharing is not available here. Use Save PDF, then attach it in Gmail and send it to 4siteonline@gmail.com.';}
   finally{button.disabled=false;}
 });
+let editingRoom=-1, roomInstallation='chased';
+for(const name of data.areas)$('room-names').append(option(name,name));
+for(const [key,label] of roomPoints){
+  const row=element('div',undefined,'room-point'),checkLabel=element('label',undefined,'room-check'),check=element('input'),qtyLabel=element('label',`Quantity · ${label.toLowerCase()}`),qty=element('input');
+  check.type='checkbox';check.id=`room-${key}-enabled`;checkLabel.append(check,document.createTextNode(label));qty.id=`room-${key}`;qty.type='number';qty.min='1';qty.max='100';qty.step='1';qty.value='1';qty.disabled=true;qtyLabel.append(qty);row.append(checkLabel,qtyLabel);const note={spotlights:'£65 each fitted',tv:'Back to an amplifier · includes up to 3 m chasing',network:'Back to a network hub or router · quoted separately',phone:'From the master point · quoted separately'}[key];if(note)row.append(element('p',note,'small muted'));$('room-point-inputs').append(row);
+  check.addEventListener('change',()=>{qty.disabled=!check.checked;});
+}
+function heatingFields(){const enabled=$('room-heating').checked;$('room-heating-dimensions').hidden=!enabled;for(const key of ['length','width']){$(`room-${key}`).disabled=!enabled;$(`room-${key}`).required=enabled;}$('room-heating-watts').disabled=!enabled;const h=heatingPrice({heating:enabled,length:Number($('room-length').value),width:Number($('room-width').value),heatingWatts:Number($('room-heating-watts').value)});$('room-heating-area').textContent=`Heated area: ${h.area} m² · ${h.watts} W · ${h.systems} system${h.systems===1?'':'s'} · ${h.chasing} m total heating chase allowance · ${money(h.total)}`;}
+
+function setRoomMethod(method){roomInstallation=method;$('room-surface').checked=method==='surface';renderRoomDraftPrice();}
+function renderRoomDraftPrice(){const room={...emptyRoom(),method:roomInstallation,heating:$('room-heating').checked,heatingWatts:Number($('room-heating-watts').value),length:Number($('room-length').value),width:Number($('room-width').value)};for(const [key] of roomPoints){const value=Number($(`room-${key}`).value);room[key]=$(`room-${key}-enabled`).checked&&Number.isFinite(value)?Math.min(100,Math.max(0,Math.floor(value))):0;}const price=roomPrice(room);$('room-draft-price').textContent=`Room installation: ${money(price.total)}${price.discount?` · surface trunking saves ${money(price.discount)} (30%)`:''}${price.pending.length?` · ${price.pending.join(', ')} quoted separately`:''}`;}
+function closeRoomEditor(){$('room-editor').hidden=true;editingRoom=-1;$('room-error').textContent='';}
+function openRoomEditor(index=-1){if(index<0&&(state.rooms||[]).length>=40){notice('Your plan has reached 40 rooms.');return;}editingRoom=index;const room=index<0?emptyRoom():state.rooms[index];$('room-editor-title').textContent=index<0?'Add a room':'Edit room';$('room-name').value=room.name;for(const [key] of roomPoints){$(`room-${key}-enabled`).checked=room[key]>0;$(`room-${key}`).value=room[key]||1;$(`room-${key}`).disabled=!room[key];}$('room-heating').checked=room.heating;$('room-heating-watts').value=room.heatingWatts??150;$('room-length').value=room.length;$('room-width').value=room.width;heatingFields();setRoomMethod(room.method);$('room-error').textContent='';$('room-editor').hidden=false;$('room-name').focus();}
+function syncWorkArea(){
+  const area=roomWorkArea(state.rooms||[]),select=$('area');
+  for(const entry of select.querySelectorAll('[data-room-summary]'))entry.remove();
+  if(area){if(!data.areas.includes(area)){const entry=option(area,area);entry.dataset.roomSummary='true';select.append(entry);}state.area=area;}
+  else if(!data.areas.includes(state.area))state.area='Living room';
+  select.value=state.area;select.disabled=!!area;select.title=area||'Choose the work area';
+  $('work-area-summary').hidden=!area;$('work-area-summary').textContent=area?`Quoted locations: ${area}. Updated from your saved rooms.`:'';
+}
+function renderRooms(){
+  syncWorkArea();
+  $('saved-rooms').replaceChildren();const rooms=state.rooms||[];
+  rooms.forEach((room,index)=>{const card=element('section',undefined,'saved-room');card.append(element('h3',room.name),element('p',roomSummary(room)),element('p',roomPriceBasis(room)),element('strong',money(roomPrice(room).total)));const actions=element('div',undefined,'rewire-actions'),edit=element('button','Edit room'),remove=element('button','Remove room');edit.type=remove.type='button';edit.setAttribute('aria-label',`Edit ${room.name}`);remove.setAttribute('aria-label',`Remove room ${room.name}`);edit.addEventListener('click',()=>openRoomEditor(index));remove.addEventListener('click',()=>{rooms.splice(index,1);closeRoomEditor();renderRooms();renderEstimate();});actions.append(edit,remove);card.append(actions);$('saved-rooms').append(card);});
+  const totals=roomPoints.map(([key,label])=>{const qty=rooms.reduce((sum,room)=>sum+(room[key]??0),0);return qty?`${qty} ${pointLabel(label,qty)}`:'';}).filter(Boolean);
+  const recommendation=rewireCircuits(rooms);$('rewire-board-recommendation').hidden=!rooms.length;$('rewire-board-summary').textContent=rewireCircuitSummary(rooms);$('choose-rewire-board').hidden=!recommendation.boardWays;
+  $('rewire-totals').textContent=rooms.length?`${rooms.length} room${rooms.length===1?'':'s'} saved · ${totals.join(' · ')||'No points selected'}`:'No rooms added yet.';
+}
+$('choose-rewire-board').addEventListener('click',()=>{const recommendation=rewireCircuits(state.rooms||[]);if(!recommendation.boardWays)return;service='boards';boardSize=recommendation.boardWays;state.projectType='rewire';renderSelection();});
+$('add-room').addEventListener('click',()=>openRoomEditor());$('cancel-room').addEventListener('click',closeRoomEditor);$('room-surface').addEventListener('change',()=>setRoomMethod($('room-surface').checked?'surface':'chased'));$('room-heating').addEventListener('change',heatingFields);$('room-heating-watts').addEventListener('change',heatingFields);for(const key of ['length','width'])$(`room-${key}`).addEventListener('input',heatingFields);
+$('room-editor').addEventListener('submit',event=>{event.preventDefault();const room={...emptyRoom(),name:$('room-name').value.trim(),method:roomInstallation,heating:$('room-heating').checked};for(const [key] of roomPoints)room[key]=$(`room-${key}-enabled`).checked?Number($(`room-${key}`).value):0;if(room.heating){room.heatingWatts=Number($('room-heating-watts').value);room.length=Number($('room-length').value);room.width=Number($('room-width').value);}if(!validRoom(room)){$('room-error').textContent='Add a room name, whole-number quantities from 1 to 100 and valid heating dimensions.';return;}state.rooms??=[];if(editingRoom<0)state.rooms.push(room);else state.rooms[editingRoom]=room;state.projectType='rewire';closeRoomEditor();renderRooms();renderEstimate();notice('Room saved to your project. Add another room when ready.');});
+$('room-editor').addEventListener('input',renderRoomDraftPrice);$('room-editor').addEventListener('change',renderRoomDraftPrice);
+heatingFields();
 window.addEventListener('hashchange',()=>{readLink();renderSelection();syncInputs();renderRoutes();renderEstimate();});
 renderSelection();syncInputs();renderRoutes();renderEstimate();
 
@@ -332,3 +379,7 @@ $('callout-form').addEventListener('submit',event=>{
   $('callout-status').textContent='Your request is ready in your email app. Tap Send to submit it. Attendance and charges still need confirmation.';
   window.location.href=`mailto:4siteonline@gmail.com?${email?'cc='+encodeURIComponent(email)+'&':''}subject=${encodeURIComponent('Juswrk attendance request · '+attendanceLabels[attendanceType])}&body=${encodeURIComponent(body)}`;
 });
+
+document.addEventListener('input',renderProgress);
+document.addEventListener('change',renderProgress);
+renderProgress();
