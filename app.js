@@ -1,5 +1,5 @@
 import {scopeInfoHref} from './scope-info.js?v=20261203-basket-info';
-import {fireWorkAreas,validCustomWorkArea,hasFireWork,workAreaChoices} from './work-areas.js?v=20261203-fire-layout';
+import {fireWorkAreas,validCustomWorkArea,hasFireWork,workAreaChoices,workAreaMode,rewireWorkArea} from './work-areas.js?v=20261203-rewire-home';
 import {kitchenIds,kitchenBases,kitchenItems,replaceKitchenItems,kitchenPictures} from './kitchen-fire.js?v=20261203-fire-layout';
 import {gateId,gateArea,replaceGateItem} from './gates.js?v=20261203-fire-layout';
 import {replaceCctvItems,cctvCameraId,cctvStorageId} from './cctv.js?v=20261203-fire-layout';
@@ -12,7 +12,7 @@ import {socketIds,isLightingItem,securityLightIds,addProjectSelection,removeProj
 import { lightingGroups, fanItems, lightingItemIds } from './lighting.js?v=20261202-spotlights';
 import { buildQuotePdf } from './quote-pdf.js?v=20261203-fire-layout';
 import { data } from './data.js?v=20261203-fire-layout';
-import { example, validState, itemDetails, calculate, routeMix, money, jobDetails, quoteItems, normaliseProject, quotationBlocks, selectedRoomWorkArea } from './model.js?v=20261203-fire-layout';
+import { example, validState, itemDetails, calculate, routeMix, money, jobDetails, quoteItems, normaliseProject, quotationBlocks, selectedRoomWorkArea } from './model.js?v=20261203-rewire-home';
 const $ = id => document.getElementById(id);
 const defaultRouteIntro=$('route-intro').textContent;
 const servicePhotos = {
@@ -78,7 +78,7 @@ function readLink() {
 readLink();
 for(const [id,name] of categories) {
   const button=element('button',name);button.type='button';button.dataset.service=id;
-  button.addEventListener('click',()=>{if(id==='automation'&&service!==id)$('quantity').value='1';service=id;if(id==='rewire')state.projectType='rewire';selected=id==='showers'?'5':id==='lights'?(lightingItemIds(lightingGroup)[0]||'4'):id==='fans'?'14':id==='automation'?'33':id==='cookers'?'21':'2';renderSelection();});
+  button.addEventListener('click',()=>{if(id==='automation'&&service!==id)$('quantity').value='1';service=id;if(id==='rewire'){state.projectType='rewire';if(!state.rooms?.length){state.area=rewireWorkArea;state.customWorkArea=false;}}selected=id==='showers'?'5':id==='lights'?(lightingItemIds(lightingGroup)[0]||'4'):id==='fans'?'14':id==='automation'?'33':id==='cookers'?'21':'2';renderSelection();});
   $('services').append(button);
 }
 for(const group of securityServices) {
@@ -460,11 +460,11 @@ function renderRoomDraftPrice(){const room={...emptyRoom(),method:roomInstallati
 function closeRoomEditor(){$('room-editor').hidden=true;editingRoom=-1;$('room-error').textContent='';}
 function openRoomEditor(index=-1){if(index<0&&(state.rooms||[]).length>=40){notice('Your plan has reached 40 rooms.');return;}editingRoom=index;const room=index<0?emptyRoom():state.rooms[index];$('room-editor-title').textContent=index<0?'Add a room':'Edit room';$('room-name').value=room.name;for(const [key] of roomPoints){$(`room-${key}-enabled`).checked=room[key]>0;$(`room-${key}`).value=room[key]||1;$(`room-${key}`).disabled=!room[key];}$('room-heating').checked=room.heating;$('room-heating-watts').value=room.heatingWatts??150;$('room-length').value=room.length;$('room-width').value=room.width;heatingFields();setRoomMethod(room.method);$('room-error').textContent='';$('room-editor').hidden=false;$('room-name').focus();}
 function syncWorkArea(){
-  const fire=hasFireWork(state)||(service==='security'&&['fire','kitchen'].includes(securityChoice)),area=fire?'':selectedRoomWorkArea(state),select=$('area'),custom=state.customWorkArea===true,choices=workAreaChoices(fire,data.areas);
+  const areaMode=workAreaMode(state,service,securityChoice),fire=areaMode==='commercial',rewire=areaMode==='rewire',area=fire?'':selectedRoomWorkArea(state),select=$('area'),custom=state.customWorkArea===true,choices=workAreaChoices(fire,data.areas,rewire);
   select.replaceChildren();
   for(const name of choices)select.append(option(name,name));
   if(area){if(![...select.options].some(entry=>entry.value===area))select.append(option(area,area));state.area=area;state.customWorkArea=false;}
-  else if(!custom&&!choices.includes(state.area))state.area=fire?(service==='security'&&securityChoice==='kitchen'?'Commercial kitchen':fireWorkAreas[0]):'Living room';
+  else if(!custom&&!choices.includes(state.area))state.area=fire?(service==='security'&&securityChoice==='kitchen'?'Commercial kitchen':fireWorkAreas[0]):rewire?rewireWorkArea:'Living room';
   if(fire||custom)select.append(option('__custom__','Add your own…'));
   select.value=state.customWorkArea?'__custom__':state.area;select.disabled=!!area&&!fire;select.title=area||'Choose the work area';
   $('custom-work-area-field').hidden=!state.customWorkArea;
