@@ -1,5 +1,6 @@
+import {smokeDetectorIds,smokeCircuitId} from './domestic-smoke.js?v=20261202-home-smoke';
 export const socketIds = ['2','3','35','36'];
-export const lightIds = ['4','23','24','25','26','27','28','29','30','31','32','34'];
+export const lightIds = ['4','23','24','25','26','27','28','29','30','31','32','34','37'];
 export const securityLightIds = ['23','24','25','26','27','28','29','30','31','32'];
 export const isLightingItem = id => lightIds.includes(id);
 const key = name => (name || '').trim().toLowerCase();
@@ -17,6 +18,7 @@ export function addProjectSelection(cart, item, options = {}) {
 }
 export function removeProjectSelection(cart, index) {
   const removed=cart[index],result=cart.filter((_,i)=>i!==index);
+  if(smokeDetectorIds.includes(removed?.id)&&!result.some(i=>smokeDetectorIds.includes(i.id)&&key(i.groupName)===key(removed.groupName)))return result.filter(i=>!(i.id===smokeCircuitId&&key(i.groupName)===key(removed.groupName)));
   if(isLightingItem(removed?.id)&&removed.groupName&&!result.some(i=>isLightingItem(i.id)&&key(i.groupName)===key(removed.groupName)))
     return result.filter(i=>!(i.id==='33'&&key(i.groupName)===key(removed.groupName)));
   return result;

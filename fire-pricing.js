@@ -1,4 +1,4 @@
-export const firePanels=Object.freeze([{id:'2zone',name:'2-zone panel',equipment:480,fitting:250,cableMetres:100},{id:'4zone',name:'4-zone panel',equipment:800,fitting:250,cableMetres:200},{id:'8zone',name:'8-zone panel',equipment:1200,fitting:250,cableMetres:300},{id:'masterzone',name:'MasterZone Intelligent fire',equipment:null,fitting:null,cableMetres:null}]);
+export const firePanels=Object.freeze([{id:'2zone',name:'2-zone installation package',equipment:480,fitting:250,cableMetres:100},{id:'4zone',name:'4-zone installation package',equipment:800,fitting:250,cableMetres:200},{id:'8zone',name:'8-zone installation package',equipment:1200,fitting:250,cableMetres:300},{id:'masterzone',name:'MasterZone Intelligent fire',equipment:null,fitting:null,cableMetres:null}]);
 export const fireDevices=Object.freeze([{id:'sounders',name:'Additional sounders'},{id:'callPoints',name:'Call points'},{id:'opticalSmoke',name:'Optical smoke detectors'},{id:'heat70',name:'70°C heat detectors'},{id:'heat90',name:'90°C heat detectors'}]);
 export const fireDeviceRate=85;
 export function firePrice(panelId,counts={}){

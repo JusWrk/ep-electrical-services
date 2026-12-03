@@ -85,3 +85,24 @@ textarea{font:inherit;width:100%;padding:12px;border:1px solid var(--line);borde
 .service-info-nav{justify-content:flex-end;margin-left:auto;gap:10px}.service-info-nav a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;background:#1555a4;border-color:#1555a4;color:#fff;font-weight:700}.service-info-nav a:hover{background:#103f7a;border-color:#103f7a;color:#fff}.service-info-nav a:focus-visible{outline:3px solid #e4ae44;outline-offset:3px}@media(max-width:480px){.service-info-nav{gap:8px}.service-info-nav a{padding:10px 13px}}
 
 .work-area-summary{display:block;margin-top:9px;line-height:1.6;font-weight:400;font-size:.9rem;overflow-wrap:anywhere}#area:disabled{opacity:1;background:#fff;color:var(--deep);cursor:default}
+
+.security-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.security-categories button{min-height:70px;font-size:1rem}.security-actions a{display:inline-flex;align-items:center;justify-content:center}
+
+.alarm-kits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:18px 0 24px}.alarm-kit{border:1px solid var(--line);border-radius:14px;padding:22px;background:white;display:flex;flex-direction:column}.alarm-kit h3{margin:0}.alarm-kit-price{font-weight:800;font-size:1.3rem;color:var(--teal)}.alarm-kit ul{padding-left:22px;line-height:1.9;flex:1}.alarm-kit button{width:100%}@media(max-width:600px){.alarm-kits{grid-template-columns:1fr}}
+
+.domestic-smoke{border:1px solid var(--line);border-radius:14px;padding:22px;margin:18px 0;background:#fff}.domestic-smoke h3{margin-top:0}.domestic-smoke .extra-fields{margin:16px 0}
+
+#smoke-room-list{display:grid;gap:12px;margin:18px 0}#smoke-room-list .saved-room{background:white;border:1px solid var(--line);border-radius:12px;padding:18px}#smoke-room-list h4{margin:0 0 8px}.smoke-error{color:#aa2525;font-weight:700}
+
+.smoke-system-type{display:flex;gap:18px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:14px}.smoke-system-type span{color:var(--teal);font-weight:700}.smoke-link-options{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0}.smoke-link-options legend{font-weight:700}.smoke-check{display:inline-flex;align-items:center;gap:8px;margin-right:18px}.smoke-check input{width:22px;height:22px;accent-color:var(--teal)}.smoke-supply-label{display:block;margin-top:22px}.smoke-draft-room{padding:20px;border:1px solid var(--line);border-radius:12px}.smoke-draft-room h4{margin:0 0 14px}.smoke-cable-fields{margin-top:14px}
+
+.kitchen-pictures{display:flex;flex-wrap:wrap;gap:16px;margin:18px 0}.fire-picture-group{margin:8px 0}.fire-picture-group small{display:block;font-weight:600}.fire-picture-group .socket-thumbnails img{width:60px;height:60px}.quote-item .fire-picture-group img{width:38px;height:38px}
+
+.fire-kit-photo{flex-basis:100%}.fire-kit-photo .socket-thumbnails{max-width:100%}.fire-kit-photo .socket-thumbnails img{width:240px;height:240px;max-width:100%;object-fit:contain}.quote-item .fire-kit-photo .socket-thumbnails img{width:180px;height:180px}@media print{.quote-item .fire-kit-photo .socket-thumbnails img{width:140px;height:140px}}
+
+.kitchen-listing-photo{display:block;width:min(100%,350px);height:auto;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:14px;margin:16px 0}.kitchen-listing-link{display:block;width:fit-content;max-width:100%}
+
+/* Compact commercial fire add-ons; other service layouts stay as configured. */
+.fire-addons{margin:22px 0 0}.fire-addons h3{margin-bottom:8px}.fire-addon-row{display:grid;grid-template-columns:42px minmax(0,1fr) 72px;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:.94rem}.fire-addon-row img{width:42px;height:42px;object-fit:contain}.fire-addon-copy{min-width:0;line-height:1.35}.fire-addon-copy small{display:block;color:var(--teal);font-size:.88rem;margin-top:3px;font-weight:700}.fire-addon-row select{width:72px;min-height:46px;margin:0;padding:8px 25px 8px 10px;background-position:calc(100% - 16px) 20px,calc(100% - 11px) 20px}.fire-inline-route{margin:20px 0;padding:18px;border-radius:14px;box-shadow:none}.fire-inline-route .section-heading{margin-bottom:14px;flex-wrap:wrap}.fire-inline-route h2{font-size:1.15rem}.fire-inline-route .pill{font-size:.8rem}.fire-inline-route .route-note{margin-bottom:0}.fire-addon-notes,.fire-equipment-gallery{margin-top:14px;padding-top:12px}.fire-addon-notes p{margin:12px 0 0}@media(max-width:440px){.fire-addon-row{grid-template-columns:34px minmax(0,1fr) 64px;gap:8px;font-size:.88rem}.fire-addon-row img{width:34px;height:34px}.fire-addon-row select{width:64px}.fire-inline-route{padding:12px}.fire-inline-route .route-fields{grid-template-columns:minmax(0,1fr) 72px}}
+
+.basket-scope-info{margin:24px 0 32px}.basket-scope-info>h2{margin-bottom:14px}.basket-scope-card{margin-top:16px}.basket-scope-card p{line-height:1.65}.basket-scope-card p:last-child{margin-bottom:0}

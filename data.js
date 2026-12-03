@@ -210,6 +210,273 @@ export const data = {
       "name": "Metal-finish single socket",
       "supply": 35,
       "customer": 25
+    },
+    {
+      "id": "37",
+      "name": "Ceiling spotlight",
+      "supply": 65,
+      "customer": 65
+    },
+    {
+      "id": "38",
+      "name": "Alarm Kit 1",
+      "supply": 370,
+      "customer": null,
+      "supplyOnly": true,
+      "category": "alarm-kit",
+      "components": [
+        "1 \u00d7 Alarm Panel",
+        "1 \u00d7 Motion Sensor",
+        "1 \u00d7 Door Sensor",
+        "1 \u00d7 Control Fob",
+        "1 \u00d7 Internal Sounder"
+      ]
+    },
+    {
+      "id": "39",
+      "name": "Alarm Kit 2",
+      "supply": 480,
+      "customer": null,
+      "supplyOnly": true,
+      "category": "alarm-kit",
+      "components": [
+        "1 \u00d7 Alarm Panel",
+        "1 \u00d7 Motion Sensor",
+        "1 \u00d7 Door Sensor",
+        "1 \u00d7 Control Fob",
+        "1 \u00d7 Internal Sounder",
+        "1 \u00d7 External Siren"
+      ]
+    },
+    {
+      "id": "40",
+      "name": "Alarm Kit 3",
+      "supply": 440,
+      "customer": null,
+      "supplyOnly": true,
+      "category": "alarm-kit",
+      "components": [
+        "1 \u00d7 Alarm Panel with 4G Backup",
+        "2 \u00d7 Motion Sensors",
+        "1 \u00d7 Door Sensor",
+        "1 \u00d7 Keypad",
+        "1 \u00d7 Internal Sounder",
+        "1 \u00d7 External Siren"
+      ]
+    },
+    {
+      "id": "41",
+      "name": "Heat Alarm",
+      "supply": 54,
+      "customer": null,
+      "wirelessSupply": 120,
+      "supplyOnly": true,
+      "category": "domestic-detector",
+      "specification": "Mains powered with alkaline battery backup and base included",
+      "wirelessSpecification": "Wireless interlinked heat alarm"
+    },
+    {
+      "id": "42",
+      "name": "Optical Smoke Alarm",
+      "supply": 44,
+      "customer": null,
+      "wirelessSupply": 124,
+      "supplyOnly": true,
+      "category": "domestic-detector",
+      "specification": "Mains powered with alkaline battery backup and base included",
+      "wirelessSpecification": "Wireless interlinked optical smoke alarm"
+    },
+    {
+      "id": "43",
+      "name": "Combined optical smoke & heat detector",
+      "supply": 95,
+      "customer": null,
+      "wirelessSupply": 135,
+      "supplyOnly": true,
+      "category": "domestic-detector",
+      "wirelessSpecification": "Wireless interlinked combined heat and smoke alarm"
+    },
+    {
+      "id": "44",
+      "name": "Combined optical smoke, heat & CO detector",
+      "supply": 140,
+      "customer": null,
+      "wirelessSupply": null,
+      "supplyOnly": true,
+      "category": "domestic-detector"
+    },
+    {
+      "id": "45",
+      "name": "Dedicated home smoke-alarm circuit",
+      "supply": 85,
+      "customer": null,
+      "supplyOnly": true,
+      "category": "domestic-smoke-circuit",
+      "specification": "RCBO installation and testing included; cable routing additional"
+    },
+    {
+      "id": "46",
+      "name": "CO detector",
+      "supply": 85,
+      "customer": null,
+      "wirelessSupply": 95,
+      "supplyOnly": true,
+      "category": "domestic-detector",
+      "wirelessBattery": true,
+      "specification": "CO detector with a wired connection",
+      "wirelessSpecification": "Battery-powered wireless CO detector"
+    },
+    {
+      "id": "47",
+      "name": "CCTV camera",
+      "supply": 170,
+      "customer": null,
+      "supplyOnly": true,
+      "category": "cctv-camera"
+    },
+    {
+      "id": "48",
+      "name": "CCTV recording storage including NVR",
+      "supply": 200,
+      "customer": null,
+      "supplyOnly": true,
+      "category": "cctv-storage",
+      "unit": "TB"
+    },
+    {
+      "id": "49",
+      "name": "Gate fabrication & automation",
+      "supply": 300,
+      "customer": null,
+      "supplyOnly": true,
+      "category": "gate-package",
+      "unit": "m\u00b2"
+    },
+    {
+      "id": "50",
+      "name": "Commercial kitchen kit \u00b7 4-zone",
+      "supply": 880,
+      "customer": null,
+      "supplyOnly": true,
+      "category": "kitchen-fire",
+      "specification": "1 \u00d7 4-zone fire alarm panel; 7 \u00d7 multi-sensor detectors without sounders; 2 \u00d7 manual call points with covers; 1 \u00d7 detector-removal tool. Supply and commissioning included. Wiring installation, cable and batteries are separate. Sounders are not included in this kit; select combined detector/sounder units separately where required."
+    },
+    {
+      "id": "51",
+      "name": "Commercial kitchen kit \u00b7 additional sensor",
+      "supply": 65,
+      "customer": null,
+      "supplyOnly": true,
+      "category": "kitchen-fire",
+      "specification": "Additional compatible detector without sounder. Supply and programming; cable and wiring installation are separate."
+    },
+    {
+      "id": "52",
+      "name": "Commercial kitchen kit \u00b7 additional call point",
+      "supply": 42,
+      "customer": null,
+      "supplyOnly": true,
+      "category": "kitchen-fire",
+      "specification": "Additional compatible manual call point. Supply and programming; wiring installation is separate."
+    },
+    {
+      "id": "53",
+      "name": "Commercial kitchen kit \u00b7 FP200 cable (100 m)",
+      "supply": 140,
+      "customer": null,
+      "supplyOnly": true,
+      "category": "kitchen-fire",
+      "specification": "One 100 m roll of red FP200 fire cable. Cable supply only; wiring installation is separate."
+    },
+    {
+      "id": "54",
+      "name": "Commercial kitchen kit \u00b7 battery pair",
+      "supply": 72,
+      "customer": null,
+      "supplyOnly": true,
+      "category": "kitchen-fire",
+      "specification": "One pair: 2 \u00d7 3.6 Ah fire alarm batteries, supplied and installed. Battery specification and standby capacity confirmed for the system. Product photo is illustrative."
+    },
+    {
+      "id": "55",
+      "name": "Commercial kitchen kit \u00b7 mounting kit",
+      "supply": 250,
+      "customer": null,
+      "supplyOnly": true,
+      "category": "kitchen-fire",
+      "specification": "Mounting kit: conduit, metal surface boxes, metal fixings for surface cleating, red trunking pack and red glands. Wiring installation is separate."
+    },
+    {
+      "id": "56",
+      "name": "Commercial kitchen kit \u00b7 combined detector & sounder",
+      "supply": 85,
+      "customer": null,
+      "supplyOnly": true,
+      "category": "kitchen-fire",
+      "specification": "Additional compatible combined multi-sensor detector and sounder, supplied and fitted. Detection and audible warning share the device and zone cabling; no separate sounder cable run for this device. Wiring installation is priced through the route builder."
+    },
+    {
+      "id": "57",
+      "name": "Commercial kitchen kit \u00b7 heat, smoke & strobe detector with base",
+      "supply": 130,
+      "customer": null,
+      "supplyOnly": true,
+      "category": "kitchen-fire",
+      "specification": "Combined heat and smoke detection with strobe, including mounting base, supplied and fitted. Wiring installation is priced separately through the route builder."
+    },
+    {
+      "id": "58",
+      "name": "Commercial kitchen kit \u00b7 additional sounder",
+      "supply": 85,
+      "customer": null,
+      "supplyOnly": true,
+      "category": "kitchen-fire",
+      "specification": "Additional compatible standalone fire alarm sounder, supplied and fitted. Wiring installation is priced separately through the route builder."
+    },
+    {
+      "id": "59",
+      "name": "2-zone commercial fire alarm panel",
+      "supply": 398,
+      "customer": null,
+      "supplyOnly": true,
+      "category": "kitchen-fire",
+      "specification": "2-zone fire alarm panel. Panel only; detectors, sounders, batteries, cable and wiring installation are selected separately."
+    },
+    {
+      "id": "60",
+      "name": "4-zone commercial fire alarm panel",
+      "supply": 498,
+      "customer": null,
+      "supplyOnly": true,
+      "category": "kitchen-fire",
+      "specification": "4-zone fire alarm panel. Panel only; detectors, sounders, batteries, cable and wiring installation are selected separately."
+    },
+    {
+      "id": "61",
+      "name": "8-zone commercial fire alarm panel",
+      "supply": 598,
+      "customer": null,
+      "supplyOnly": true,
+      "category": "kitchen-fire",
+      "specification": "8-zone fire alarm panel. Panel only; detectors, sounders, batteries, cable and wiring installation are selected separately."
+    },
+    {
+      "id": "62",
+      "name": "Commercial kitchen kit \u00b7 2-zone",
+      "supply": 770,
+      "customer": null,
+      "supplyOnly": true,
+      "category": "kitchen-fire",
+      "specification": "1 \u00d7 2-zone fire alarm panel; 7 \u00d7 multi-sensor detectors without sounders; 2 \u00d7 manual call points with covers; 1 \u00d7 detector-removal tool. Supply and commissioning included. Wiring installation, cable and batteries are separate. Sounders are not included in this kit; select combined detector/sounder units separately where required."
+    },
+    {
+      "id": "63",
+      "name": "Commercial kitchen kit \u00b7 8-zone",
+      "supply": 1220,
+      "customer": null,
+      "supplyOnly": true,
+      "category": "kitchen-fire",
+      "specification": "1 \u00d7 8-zone fire alarm panel; 7 \u00d7 multi-sensor detectors without sounders; 2 \u00d7 manual call points with covers; 1 \u00d7 detector-removal tool. Supply and commissioning included. Wiring installation, cable and batteries are separate. Sounders are not included in this kit; select combined detector/sounder units separately where required."
     }
   ],
   "routes": [
