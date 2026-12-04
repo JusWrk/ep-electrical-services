@@ -3,7 +3,7 @@ export function scopeContext(project){
  const types=new Set();let fireBase='extras';
  for(const item of project.cart||[]){if(item.type==='board'){types.add('boards');continue;}const id=Number(item.id);
  if(id>=50&&id<=63){types.add('commercialFire');if([50,62,63].includes(id))fireBase='kit';else if([59,60,61].includes(id)&&fireBase!=='kit')fireBase='panel';}
- else if(id>=41&&id<=46)types.add('homeFire');else if([2,3,35,36].includes(id))types.add('sockets');else if([4,23,24,25,26,27,28,29,30,31,32,33,34,37].includes(id))types.add('lighting');else if(id>=14&&id<=20)types.add('fans');else if(id>=5&&id<=13)types.add('showers');else if([21,22].includes(id))types.add('cookers');else if(id>=38&&id<=40)types.add('alarms');else if([47,48].includes(id))types.add('cctv');else if(id===49)types.add('gates');else types.add('other');}
+ else if(id>=41&&id<=46)types.add('homeFire');else if(([2,3,35,36].includes(id)||(id>=64&&id<=79)))types.add('sockets');else if([4,23,24,25,26,27,28,29,30,31,32,33,34,37].includes(id))types.add('lighting');else if(id>=14&&id<=20)types.add('fans');else if(id>=5&&id<=13)types.add('showers');else if([21,22].includes(id))types.add('cookers');else if(id>=38&&id<=40)types.add('alarms');else if([47,48].includes(id))types.add('cctv');else if(id===49)types.add('gates');else types.add('other');}
  if(project.rooms?.length||project.projectType==='rewire')types.add('rewire');
  return {version:1,types:Object.keys(scopeLabels).filter(type=>types.has(type)),routing:(project.routes||[]).some(route=>Number.isFinite(route.metres)&&route.metres>0),fireBase};
 }

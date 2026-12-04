@@ -1,5 +1,5 @@
-import {fireWorkAreas} from './work-areas.js?v=20261203-fire-areas';
-import {firePanels,fireDevices,firePrice,fireSummary} from './fire-pricing.js?v=20261203-fire-panels';
+import {fireWorkAreas} from './work-areas.js?v=20261204-outdoor-routing';
+import {firePanels,fireDevices,firePrice,fireSummary} from './fire-pricing.js?v=20261204-outdoor-routing';
 const $=id=>document.getElementById(id),money=value=>new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP',maximumFractionDigits:0}).format(value);
 for(const name of [...fireWorkAreas,'Add your own…']){const entry=document.createElement('option');entry.value=name==='Add your own…'?'__custom__':name;entry.textContent=name;$('fire-work-area').append(entry);}
 $('fire-work-area').addEventListener('change',()=>{$('fire-custom-area-field').hidden=$('fire-work-area').value!=='__custom__';render();});$('fire-custom-area').addEventListener('input',render);

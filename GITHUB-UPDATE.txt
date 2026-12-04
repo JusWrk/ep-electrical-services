@@ -1,0 +1,9 @@
+JUSWRK ELECTRIX FULL SITE - VERSION 90 - 4 DECEMBER 2026
+
+Extract this ZIP. Upload its CONTENTS into the root of your existing GitHub Pages repository. Replace matching files, then COMMIT. index.html and assets/ must sit alongside each other, not inside an extra folder. Keep your existing Pages branch/root setting. Retain any existing CNAME file if using a custom domain.
+
+Includes all current pages, images, prices, route validation, combined cable summary, quote breakdown, Share/logo/WhatsApp alignment, Grinch product tree and John McClane rotating lines/optional device voice.
+
+NEW: Your Facebook Page widget is embedded near the bottom of index.html, with Show Friend's Faces enabled. Its required Facebook script is included once. Facebook chooses which profiles appear; this is not a gallery of all followers. If Facebook or a browser blocker prevents display, the direct Page link remains available.
+
+After GitHub finishes publishing, refresh; clear site cache or try a private tab if an old version appears. John first appears at 30 seconds and returns every minute. Grinch appears every minute, staggered between John's visits. Tap Sound off on John once to enable device speech.

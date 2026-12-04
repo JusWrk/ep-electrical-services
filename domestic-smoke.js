@@ -1,4 +1,4 @@
-import {data} from './data.js?v=20261203-gates-generic';
+import {data} from './data.js?v=20261204-outdoor-routing';
 export const smokeDetectorIds=['41','42','43','46','44'];
 export const smokeCircuitId='45';
 const systemKey=name=>(name||'').trim().toLowerCase();

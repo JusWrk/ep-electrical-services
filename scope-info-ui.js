@@ -1,4 +1,4 @@
-import {readScopeContext,scopeSections,scopeLabels} from './scope-info.js?v=20261203-basket-info';
+import {readScopeContext,scopeSections,scopeLabels} from './scope-info.js?v=20261204-outdoor-routing';
 function render(){const scope=readScopeContext(location.hash),container=document.getElementById('basket-scope-info');container.replaceChildren();container.hidden=!scope||(!scope.types.length&&!scope.routing);if(container.hidden)return;
  const intro=document.createElement('p');intro.className='eyebrow';intro.textContent='BASED ON YOUR SELECTED WORK';container.append(intro);
  const heading=document.createElement('h2');heading.textContent='What your basket is buying';container.append(heading);

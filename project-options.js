@@ -1,5 +1,7 @@
-import {smokeDetectorIds,smokeCircuitId} from './domestic-smoke.js?v=20261202-home-smoke';
-export const socketIds = ['2','3','35','36'];
+import {smokeDetectorIds,smokeCircuitId} from './domestic-smoke.js?v=20261204-outdoor-routing';
+export const indoorSocketIds = ['2','3','35','36'];
+export const outdoorIds = Array.from({length:16},(_,i)=>String(i+64));
+export const socketIds = [...indoorSocketIds,...outdoorIds];
 export const lightIds = ['4','23','24','25','26','27','28','29','30','31','32','34','37'];
 export const securityLightIds = ['23','24','25','26','27','28','29','30','31','32'];
 export const isLightingItem = id => lightIds.includes(id);

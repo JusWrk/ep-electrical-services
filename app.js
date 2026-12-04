@@ -1,18 +1,19 @@
-import {scopeInfoHref} from './scope-info.js?v=20261203-basket-info';
-import {fireWorkAreas,validCustomWorkArea,hasFireWork,workAreaChoices,workAreaMode,rewireWorkArea} from './work-areas.js?v=20261203-rewire-home';
-import {kitchenIds,kitchenBases,kitchenItems,replaceKitchenItems,kitchenPictures} from './kitchen-fire.js?v=20261203-fire-layout';
-import {gateId,gateArea,replaceGateItem} from './gates.js?v=20261203-fire-layout';
-import {replaceCctvItems,cctvCameraId,cctvStorageId} from './cctv.js?v=20261203-fire-layout';
-import {securityServices} from './security.js?v=20261203-fire-layout';
-import {smokeDetectorIds,replaceSmokePlan,removeSmokeRoom} from './domestic-smoke.js?v=20261203-fire-layout';
-import {roomPoints,pointLabel,emptyRoom,validRoom,roomSummary,roomPrice,roomPriceBasis,heatingPrice,rewireTotalLabel,rewireCircuits,rewireCircuitSummary,roomWorkArea} from './rewire.js?v=20261203-fire-layout';
-import {projectProgress} from './progress.js?v=20261201-socket-routing';
-import {attendanceRequest,attendanceError} from './acceptance.js?v=20261129-access-times';
-import {socketIds,isLightingItem,securityLightIds,addProjectSelection,removeProjectSelection} from './project-options.js?v=20261203-fire-layout';
-import { lightingGroups, fanItems, lightingItemIds } from './lighting.js?v=20261202-spotlights';
-import { buildQuotePdf } from './quote-pdf.js?v=20261203-fire-layout';
-import { data } from './data.js?v=20261203-fire-layout';
-import { example, validState, itemDetails, calculate, routeMix, money, jobDetails, quoteItems, normaliseProject, quotationBlocks, selectedRoomWorkArea } from './model.js?v=20261203-rewire-home';
+import {outdoorRouteStatus} from './outdoor-routes.js?v=20261204-outdoor-routing';
+import {scopeInfoHref} from './scope-info.js?v=20261204-outdoor-routing';
+import {fireWorkAreas,validCustomWorkArea,hasFireWork,workAreaChoices,workAreaMode,rewireWorkArea} from './work-areas.js?v=20261204-outdoor-routing';
+import {kitchenIds,kitchenBases,kitchenItems,replaceKitchenItems,kitchenPictures} from './kitchen-fire.js?v=20261204-outdoor-routing';
+import {gateId,gateArea,replaceGateItem} from './gates.js?v=20261204-outdoor-routing';
+import {replaceCctvItems,cctvCameraId,cctvStorageId} from './cctv.js?v=20261204-outdoor-routing';
+import {securityServices} from './security.js?v=20261204-outdoor-routing';
+import {smokeDetectorIds,replaceSmokePlan,removeSmokeRoom} from './domestic-smoke.js?v=20261204-outdoor-routing';
+import {roomPoints,pointLabel,emptyRoom,validRoom,roomSummary,roomPrice,roomPriceBasis,heatingPrice,rewireTotalLabel,rewireCircuits,rewireCircuitSummary,roomWorkArea} from './rewire.js?v=20261204-outdoor-routing';
+import {projectProgress} from './progress.js?v=20261204-outdoor-routing';
+import {attendanceRequest,attendanceError} from './acceptance.js?v=20261204-outdoor-routing';
+import {indoorSocketIds,outdoorIds,socketIds,isLightingItem,securityLightIds,addProjectSelection,removeProjectSelection} from './project-options.js?v=20261204-outdoor-routing';
+import { lightingGroups, fanItems, lightingItemIds } from './lighting.js?v=20261204-outdoor-routing';
+import { buildQuotePdf } from './quote-pdf.js?v=20261204-outdoor-routing';
+import { data } from './data.js?v=20261204-outdoor-routing';
+import { example, validState, itemDetails, calculate, routeMix, money, jobDetails, quoteItems, normaliseProject, quotationBlocks, selectedRoomWorkArea } from './model.js?v=20261204-route-summary';
 const $ = id => document.getElementById(id);
 const defaultRouteIntro=$('route-intro').textContent;
 const servicePhotos = {
@@ -27,6 +28,7 @@ const servicePhotos = {
 const categories = [ ['sockets','Sockets'], ['rewire','House rewire'], ['boards','Fuseboards'], ['lights','Lighting'], ['automation','Automation'], ['fans','Fans'], ['showers','Showers'], ['cookers','Cookers'], ['cable','Cable supply'], ['security','Security & Fire'] ];
 let state = example();
 let service = 'boards', selected = '2', mode = 'replace', boardSize = 12;
+let outdoorRange = false;
 let isExample = false;
 let viewedQuoteKey='', preparedAgreementKey='';
 function agreementKey(){return JSON.stringify([state,requestedAttendance(),...['customer-name','customer-phone','customer-contact'].map(id=>$(id).value)]);}
@@ -63,7 +65,7 @@ function readLink() {
     else if(board) { service='boards'; boardSize=board.ways; }
     else {
       const fitting=state.cart.find(item=>item.type==='fitting');
-      if(fitting&&socketIds.includes(fitting.id)){service='sockets';selected=fitting.id;mode=fitting.mode;supplyPreference=fitting.supply;}
+      if(fitting&&socketIds.includes(fitting.id)){service='sockets';outdoorRange=outdoorIds.includes(fitting.id);selected=fitting.id;mode=fitting.mode;supplyPreference=fitting.supply;}
       else if(fitting&&['cctv-camera','cctv-storage'].includes(data.fixed.find(f=>f.id===fitting.id)?.category)){service='security';securityChoice='cctv';}
       else if(fitting&&['domestic-detector','domestic-smoke-circuit'].includes(data.fixed.find(f=>f.id===fitting.id)?.category)){service='security';securityChoice='fire';}
       else if(fitting&&kitchenIds.includes(fitting.id)){service='security';securityChoice='kitchen';}
@@ -71,11 +73,26 @@ function readLink() {
       else if(fitting&&data.fixed.find(f=>f.id===fitting.id)?.category==='alarm-kit'){service='security';securityChoice='alarms';}
       else if(fitting&&fanItems.includes(fitting.id)){service='fans';selected=fitting.id;}
       else if(fitting&&fitting.id==='33'){service='automation';selected='33';}
+      else if(fitting&&outdoorIds.includes(fitting.id)){service='sockets';outdoorRange=true;selected=fitting.id;}
       else if(fitting){const group=lightingGroups.find(group=>group.items.includes(fitting.id));if(group||fitting.id==='33'){service='lights';lightingGroup=group?.id||'ceiling';selected=fitting.id;}}
     }
   } catch { notice('This project link could not be read. An empty project is shown.'); }
 }
 readLink();
+const rangeControl=$('range-switch');
+function chooseSocketRange(value){
+ outdoorRange=value;$('socket-range').dataset.range=value?'outdoors':'indoors';rangeControl.setAttribute('aria-checked',String(value));
+ $('choose-indoors').setAttribute('aria-pressed',String(!value));$('choose-outdoors').setAttribute('aria-pressed',String(value));
+ $('range-status').textContent=value?'Outdoor equipment selected':'Internal sockets selected';$('outdoor-note').hidden=!value;
+ selected=(value?outdoorIds:indoorSocketIds)[0];renderSelection();
+}
+$('choose-indoors').addEventListener('click',()=>chooseSocketRange(false));$('choose-outdoors').addEventListener('click',()=>chooseSocketRange(true));
+let rangeStart=0,rangeDragged=false;
+rangeControl.addEventListener('click',event=>{if(rangeDragged){rangeDragged=false;event.preventDefault();return;}chooseSocketRange(!outdoorRange);});
+rangeControl.addEventListener('keydown',event=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){event.preventDefault();chooseSocketRange(['ArrowRight','End'].includes(event.key));}});
+rangeControl.addEventListener('pointerdown',event=>{rangeStart=event.clientX;rangeDragged=false;rangeControl.setPointerCapture(event.pointerId);});
+rangeControl.addEventListener('pointerup',event=>{const delta=event.clientX-rangeStart;if(Math.abs(delta)>22){rangeDragged=true;chooseSocketRange(delta>0);}});
+rangeControl.addEventListener('pointercancel',()=>{rangeDragged=false;});
 for(const [id,name] of categories) {
   const button=element('button',name);button.type='button';button.dataset.service=id;
   button.addEventListener('click',()=>{if(id==='automation'&&service!==id)$('quantity').value='1';service=id;if(id==='rewire'){state.projectType='rewire';if(!state.rooms?.length){state.area=rewireWorkArea;state.customWorkArea=false;}}selected=id==='showers'?'5':id==='lights'?(lightingItemIds(lightingGroup)[0]||'4'):id==='fans'?'14':id==='automation'?'33':id==='cookers'?'21':'2';renderSelection();});
@@ -99,7 +116,7 @@ for(let n=4;n<=21;n++) {
 }
 function fittingList() {
   if(service==='lights')return lightingItemIds(lightingGroup).map(id=>data.fixed.find(item=>item.id===id)).filter(Boolean);
-  return data.fixed.filter(f=>service==='sockets'?socketIds.includes(f.id):service==='showers'?Number(f.id)>=5&&Number(f.id)<=13:service==='cookers'?['21','22'].includes(f.id):service==='lights'?lightingItemIds(lightingGroup).includes(f.id):service==='fans'?fanItems.includes(f.id):service==='automation'?f.id==='33':false);
+  return data.fixed.filter(f=>service==='sockets'?(outdoorRange?outdoorIds:indoorSocketIds).includes(f.id):service==='showers'?Number(f.id)>=5&&Number(f.id)<=13:service==='cookers'?['21','22'].includes(f.id):service==='lights'?lightingItemIds(lightingGroup).includes(f.id):service==='fans'?fanItems.includes(f.id):service==='automation'?f.id==='33':false);
 }
 function renderAlarmKits(){
   const container=$('alarm-kits');container.replaceChildren();
@@ -180,12 +197,15 @@ function removeSmokeDetector(index){state=removeSmokeRoom(state,index);resetSmok
 function renderSmokeRooms(){if(smokeDrafts!==null)updateSmokeDraftSummary();}
 
 function renderSelection() {
+  $('route-selection-summary').hidden=true;
   syncWorkArea();
   const inlineFire=service==='security'&&securityChoice==='kitchen';
-  if(inlineFire)$('fire-route-slot').append($('route-panel'));else $('route-home').after($('route-panel'));
+  const inlineOutdoor=service==='sockets'&&outdoorRange;
+  if(inlineFire)$('fire-route-slot').append($('route-panel'));else if(inlineOutdoor)$('outdoor-route-slot').append($('route-panel'));else $('route-home').after($('route-panel'));
+  $('outdoor-supply-field').hidden=!inlineOutdoor;$('route-panel').classList.toggle('outdoor-inline-route',inlineOutdoor);
   $('route-panel').classList.toggle('fire-inline-route',inlineFire);
   $('route-title').textContent=inlineFire?'Cable routes for this fire system':'Build your cable route';
-  $('route-intro').textContent=inlineFire?'Split the cable run between the methods needed on each floor. Add a route section for each method or part of the building. All sections combine into the wiring installation price; cable rolls above are supplied separately.':defaultRouteIntro;
+  $('route-intro').textContent=inlineFire?'Split the cable run between the methods needed on each floor. Add a route section for each method or part of the building. All sections combine into the wiring installation price; cable rolls above are supplied separately.':inlineOutdoor?'Choose the supply distance, then add each route section and installation method underneath.':defaultRouteIntro;
   const board=service==='boards', wallQuote=service==='lights'&&lightingGroup==='wall'&&!lightingItemIds('wall').length, quoteOnly=['cable','security','rewire'].includes(service)||wallQuote;
   $('route-panel').hidden=board||service==='rewire'||(service==='security'&&!['cctv','access','kitchen'].includes(securityChoice));
   $('kitchen-planner').hidden=service!=='security'||securityChoice!=='kitchen';
@@ -216,9 +236,10 @@ function renderSelection() {
   for(const button of $('lighting-categories').children)button.setAttribute('aria-pressed',String(button.dataset.lighting===lightingGroup));
   if(!board&&!quoteOnly&&!fittingList().some(item=>item.id===selected))selected=fittingList()[0].id;
   const customerOnly=data.fixed.find(item=>item.id===selected)?.customerOnly&&!board&&!quoteOnly;
-  $('supply').disabled=!!customerOnly;
+  const supplyOnly=data.fixed.find(item=>item.id===selected)?.supplyOnly&&!board&&!quoteOnly;
+  $('supply').disabled=!!customerOnly||!!supplyOnly;
   $('supply').options[0].disabled=!!customerOnly;
-  $('supply').value=customerOnly?'customer':supplyPreference;
+  $('supply').value=customerOnly?'customer':supplyOnly?'supply':supplyPreference;
   $('service-photo').hidden=!quoteOnly;
   const photo=quoteOnly?servicePhotos[service]:null;
   if(photo) {
@@ -226,7 +247,8 @@ function renderSelection() {
     $('service-photo-image').alt=photo.label;
   }
   for(const button of $('services').children)button.setAttribute('aria-pressed',String(button.dataset.service===service));
-  $('socket-mode').hidden=service!=='sockets';$('product-grid').hidden=board||quoteOnly||dropdown;
+  $('socket-range').dataset.range=outdoorRange?'outdoors':'indoors';rangeControl.setAttribute('aria-checked',String(outdoorRange));$('choose-indoors').setAttribute('aria-pressed',String(!outdoorRange));$('choose-outdoors').setAttribute('aria-pressed',String(outdoorRange));$('range-status').textContent=outdoorRange?'Outdoor equipment selected':'Internal sockets selected';$('outdoor-note').hidden=!outdoorRange;
+  $('socket-range').hidden=service!=='sockets';$('socket-mode').hidden=service!=='sockets'||outdoorRange;$('product-grid').hidden=board||quoteOnly||dropdown;
   $('board-config').hidden=!board;$('fitting-config').hidden=board||quoteOnly;$('add-item').hidden=quoteOnly;$('add-item-help').hidden=quoteOnly;$('selection-price').hidden=quoteOnly;$('quote-only').hidden=!quoteOnly||service==='rewire';
   $('service-kicker').textContent=categories.find(c=>c[0]===service)[1].toUpperCase();
   $('select-title').textContent=service==='rewire'?'Plan your house rewire':board?'Choose your fuseboard':wallQuote?'Wall lighting':service==='security'?'Choose your security or fire service':quoteOnly?'Tell us what you need':service==='automation'?'Lighting automation':service==='fans'?'Choose your fan':lighting?`Choose your ${lightingGroups.find(group=>group.id===lightingGroup).name.toLowerCase()} lighting`:'Pick your requirement';
@@ -269,6 +291,7 @@ function renderSelection() {
       const button=element('button',undefined,'product');button.type='button';button.setAttribute('aria-pressed',String(f.id===selected));
       const image=element('img',undefined,'product-photo');image.src=productImage(f.id);image.alt='';image.loading='lazy';image.width=512;image.height=512;
       button.append(image,element('span',f.name),element('span',money(f[f.customerOnly?'customer':$('supply').value]),'product-price'));
+      if(f.category==='outdoor')button.append(element('small',f.specification,'product-description'));
       if(securityLightIds.includes(f.id))button.append(element('span','Automation add-on available for this product','automation-badge'));
       if(f.customerOnly)button.append(element('small','Illustrative fitting · you supply the light','muted'));
       button.addEventListener('click',()=>{selected=f.id;renderSelection();});$('product-grid').append(button);
@@ -281,8 +304,9 @@ function renderSelection() {
   const alreadyAutomated=service==='automation'&&existing;
   $('add-item').disabled=alreadyAutomated;
   const addedAutomation=auto&&!existing?40:0;
-  const label=alreadyAutomated?'Automation is already included for this group':board?'Package price':service==='automation'?`${item.qty} group${item.qty===1?'':'s'} · £40 each`:`${item.qty} ${item.qty===1?'fitting':'fittings'} · ${money(detail.rate)} each${auto?(existing?' · automation already in this group':' + £40 automation for this group'):''}`;
-  $('selection-price').replaceChildren(element('span',label),element('strong',money(alreadyAutomated?0:detail.total+addedAutomation)));
+  const label=detail.total===null?'Equipment and fitting price to be agreed; routing additional':alreadyAutomated?'Automation is already included for this group':board?'Package price':service==='automation'?`${item.qty} group${item.qty===1?'':'s'} · £40 each`:`${item.qty} ${item.qty===1?'fitting':'fittings'} · ${money(detail.rate)} each${auto?(existing?' · automation already in this group':' + £40 automation for this group'):''}`;
+  $('selection-price').replaceChildren(element('span',label),element('strong',money(detail.total===null?null:alreadyAutomated?0:detail.total+addedAutomation)));
+  renderOutdoorRouting();renderRouteSelectionSummary();
 
 }
 function productImage(id){return id==='37'?'assets/ceiling-spotlight.svg':id==='4'?'assets/item-04-white-pendant.jpg':`assets/item-${id.padStart(2,'0')}.jpg`;}
@@ -290,6 +314,30 @@ $('power-choice').addEventListener('change',()=>{selected=$('power-choice').valu
 for(const button of $('rewire-planner').querySelectorAll('[data-rewire-service]'))button.addEventListener('click',()=>{service=button.dataset.rewireService;state.projectType='rewire';if(service==='sockets')mode='new';renderSelection();});
 function selectionItem(){return service==='boards'?{type:'board',ways:boardSize,qty:1}:{type:'fitting',id:selected,supply:$('supply').value,qty:bounded($('quantity'),1,100,true),mode};}
 function groupOptions(){return {groupName:$('light-group-name').value.trim(),automation:$('light-automation').checked,switchesRequired:$('light-switches').checked,switchLocations:bounded($('switch-locations'),1,10,true),switchType:$('switch-type').value};}
+function renderRouteSelectionSummary(){
+ const box=$('route-selection-summary');box.hidden=$('add-item').hidden||$('route-panel').hidden;
+ if(box.hidden){$('add-item').textContent='Add to project';return;}
+ const routes=state.routes.filter(route=>route.metres>0);
+ box.replaceChildren();
+ $('add-item').textContent=routes.length?'Add fitting & cable routes to project':'Add to project';
+ if(!routes.length){box.append(element('p','No cable routes selected yet.','small muted'));return;}
+ const cart=service==='lights'||service==='automation'?addProjectSelection(state.cart,selectionItem(),groupOptions()):[...state.cart,selectionItem()];
+ const draft=calculate({...state,cart}),current=calculate(state);
+ const fittingCost=Math.round((draft.fittings-current.fittings)*100)/100;
+ box.append(element('strong',`Cable routes selected · ${draft.metres} m across ${routes.length} section${routes.length===1?'':'s'}`));
+ costLine(box,'Selected fittings',fittingCost);
+ costLine(box,'Shared project cable routes',draft.routing);
+ costLine(box,'Fittings + cable routes',Math.round((fittingCost+draft.routing)*100)/100);
+ box.append(element('p','These cable routes are included once in your project. The route mix and routing cost transfer to your quotation.','small muted'));
+}
+function renderOutdoorRouting(){
+ const inline=service==='sockets'&&outdoorRange;
+ const check=outdoorRouteStatus(state,inline||state.cart.some(item=>outdoorIds.includes(item.id)));
+ $('outdoor-route-status').textContent=check.message;$('outdoor-route-status').className=check.valid?'route-complete':'route-incomplete';
+ $('outdoor-supply-distance').setAttribute('aria-invalid',String(check.required&&!check.valid&&check.distance<=0));
+ if(inline)$('add-item').disabled=!check.valid;
+}
+$('outdoor-supply-distance').addEventListener('input',()=>{state.outdoorSupplyDistance=bounded($('outdoor-supply-distance'),0,10000);renderEstimate();});
 function renderRoutes() {
   $('routes').replaceChildren();
   state.routes.forEach((route,index)=>{
@@ -328,11 +376,13 @@ function renderEstimate() {
 
   $('grand-total').textContent=money(result.total);$('grand-total').previousElementSibling.textContent=rewireTotalLabel(result);$('switching-pending').hidden=!result.switchingPending;$('route-total').textContent=`${result.metres} m route · ${result.cableMetres} m cable`;
   $('empty-note').textContent=!result.active?'Add fittings or route sections to build your estimate.':'';
-  const missingArea=state.customWorkArea&&!validCustomWorkArea(state);$('view-quote').disabled=!result.active||missingArea;$('share').disabled=!result.active||missingArea;if(missingArea)$('empty-note').textContent='Name your work area to include it on the quotation.';
+  renderOutdoorRouting();renderRouteSelectionSummary();const outdoorCheck=outdoorRouteStatus(state);
+  const missingArea=state.customWorkArea&&!validCustomWorkArea(state);$('view-quote').disabled=!result.active||missingArea||!outdoorCheck.valid;$('share').disabled=!result.active||missingArea;if(missingArea)$('empty-note').textContent='Name your work area to include it on the quotation.';
+  if(!outdoorCheck.valid)$('empty-note').textContent='Outdoor routes incomplete. '+outdoorCheck.message;
   $('rate-label').hidden=state.materials!=='extra';
 }
 function syncInputs() {
-  renderRooms();
+  renderRooms();$('outdoor-supply-distance').value=state.outdoorSupplyDistance||'';
   for(const [id,key] of [['reference','jobReference'],['house-number','houseNumber'],['postcode','postcode'],['additional-description','additionalDescription'],['rewire-notes','rewireNotes']])$(id).value=state[key]||'';
   $('location').value=state.location;syncWorkArea();$('material-mode').value=state.materials;
   for(const [id,key] of [['cable-rate','cableRate'],['allowance','allowance'],['extras','extras']])$(id).value=state[key];
@@ -343,10 +393,11 @@ $('supply').addEventListener('change',()=>{supplyPreference=$('supply').value;re
 for(const [id,step] of [['less',-1],['more',1]])$(id).addEventListener('click',()=>{$('quantity').value=Math.min(100,Math.max(1,Number($('quantity').value)+step));renderSelection();});
 $('prev-board').addEventListener('click',()=>{boardSize=Math.max(4,boardSize-1);renderSelection();});$('next-board').addEventListener('click',()=>{boardSize=Math.min(21,boardSize+1);renderSelection();});
 $('add-item').addEventListener('click',()=>{
+  if(service==='sockets'&&outdoorRange&&!outdoorRouteStatus(state,true).valid){notice(outdoorRouteStatus(state,true).message);return;}
   const item=selectionItem(),next=service==='lights'||service==='automation'?addProjectSelection(state.cart,item,groupOptions()):[...state.cart,item];
   if(next===state.cart){notice('Automation is already included for this group.');return;}
   if(next.length>50){notice('Your project has reached 50 item lines.');return;}
-  state.cart=next;isExample=false;renderEstimate();renderSelection();notice('Added to your project.');
+  state.cart=next;isExample=false;renderEstimate();renderSelection();notice(state.routes.some(route=>route.metres>0)?'Fitting added. Selected cable routes are included once in your project and quotation.':'Added to your project.');
 });
 $('add-route').addEventListener('click',()=>{if(state.routes.length>=30){notice('Your project has reached 30 route sections.');return;}state.routes.push({id:'3',metres:0,cables:1});isExample=false;renderRoutes();renderEstimate();});
 $('location').addEventListener('change',()=>{state.location=Number($('location').value);renderEstimate();});$('area').addEventListener('change',()=>{state.customWorkArea=$('area').value==='__custom__';state.area=state.customWorkArea?'':$('area').value;syncWorkArea();renderEstimate();if(state.customWorkArea)$('custom-work-area').focus();});
@@ -376,10 +427,11 @@ function renderQuotation(){
     else $('quote-content').append(element(block.kind==='heading'?'h3':'p',block.text));
   }
 }
-$('view-quote').addEventListener('click',()=>{const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());$('requested-date').min=['year','month','day'].map(type=>parts.find(part=>part.type===type).value).join('-');$('quote-status').textContent='';renderQuotation();$('quotation').showModal();viewedQuoteKey=JSON.stringify(state);preparedAgreementKey='';renderProgress();});
+$('view-quote').addEventListener('click',()=>{if(!outdoorRouteStatus(state).valid){notice(outdoorRouteStatus(state).message);return;}const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());$('requested-date').min=['year','month','day'].map(type=>parts.find(part=>part.type===type).value).join('-');$('quote-status').textContent='';renderQuotation();$('quotation').showModal();viewedQuoteKey=JSON.stringify(state);preparedAgreementKey='';renderProgress();});
 $('close-quote').addEventListener('click',()=>$('quotation').close());$('print-quote').addEventListener('click',()=>{renderQuotation();window.print();});
 function requestedAttendance(){return {date:$('requested-date').value,start:$('access-start').value,end:$('access-end').value,notes:$('access-notes').value.trim()};}
 $('accept-quote').addEventListener('click',()=>{
+  if(!outdoorRouteStatus(state).valid){$('quote-status').textContent=outdoorRouteStatus(state).message;return;}
   const name=$('customer-name').value.trim(),phone=$('customer-phone').value.trim(),contact=$('customer-contact').value.trim();
   if(!name||!phone||!contact){$('quote-status').textContent='Add your name, phone number and email address to agree the scope and request attendance.';(!name?$('customer-name'):!phone?$('customer-phone'):$('customer-contact')).focus();return;}
   if(phone.replace(/[^0-9]/g,'').length<7){$('quote-status').textContent='Enter a phone number so we can contact you about the job.';$('customer-phone').focus();return;}
@@ -403,6 +455,7 @@ $('accept-quote').addEventListener('click',()=>{
   window.location.href=`mailto:4siteonline@gmail.com?cc=${encodeURIComponent(contact)}&subject=${encodeURIComponent('Juswrk scope agreement and attendance request'+(reference?' - '+reference:''))}&body=${encodeURIComponent(body)}`;
 });
 async function quotationFile() {
+  if(!outdoorRouteStatus(state).valid)throw new Error(outdoorRouteStatus(state).message);
   const quote={
     customer:$('customer-name').value.trim(),phone:$('customer-phone').value.trim(),contact:$('customer-contact').value.trim(),reference:$('reference').value.trim(),
     attendance:attendanceRequest(requestedAttendance()),
