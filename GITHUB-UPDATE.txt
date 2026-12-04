@@ -1,9 +1,13 @@
-JUSWRK ELECTRIX FULL SITE - VERSION 90 - 4 DECEMBER 2026
+JUSWRK ELECTRIX FULL SITE REFRESH - VERSION 92 - 4 DECEMBER 2026
 
-Extract this ZIP. Upload its CONTENTS into the root of your existing GitHub Pages repository. Replace matching files, then COMMIT. index.html and assets/ must sit alongside each other, not inside an extra folder. Keep your existing Pages branch/root setting. Retain any existing CNAME file if using a custom domain.
+Extract this ZIP and upload its CONTENTS to the root of your existing GitHub Pages repository. Replace matching files, then COMMIT. index.html and assets/ belong alongside each other. Keep your existing Pages branch/root settings and any CNAME file for a custom domain. Refresh once GitHub finishes publishing; clear the site's cache if an older page appears.
 
-Includes all current pages, images, prices, route validation, combined cable summary, quote breakdown, Share/logo/WhatsApp alignment, Grinch product tree and John McClane rotating lines/optional device voice.
+Includes all current pages, product images and pricing, Facebook Page widget, socket mode toggle, cable routing summary and allowance validation, quote/PDF output, header layout and festive visitors.
 
-NEW: Your Facebook Page widget is embedded near the bottom of index.html, with Show Friend's Faces enabled. Its required Facebook script is included once. Facebook chooses which profiles appear; this is not a gallery of all followers. If Facebook or a browser blocker prevents display, the direct Page link remains available.
+SWITCH PRICING
+Standard, Dimmer and Smart lighting switch locations: GBP65 switch work plus GBP70 for a 2m chase at the existing wall-chasing rate, giving GBP135 per chased location. Includes cable containment and making good. Unused drop allowance goes towards chiselling the back box. Do not enter the same included 2m chase again in the route builder; add further routing only.
+Lighting switch locations are charged once per named lighting group, even where the group includes more than one fitting type. Rewire switches use the same GBP65 base plus the 2m chase. The existing council-spec surface option omits chasing and retains the 30 percent room-point saving.
 
-After GitHub finishes publishing, refresh; clear site cache or try a private tab if an old version appears. John first appears at 30 seconds and returns every minute. Grinch appears every minute, staggered between John's visits. Tap Sound off on John once to enable device speech.
+New shared pricing source: switch-pricing.js. General catalogue: data.js/data.json. Rewire rules: rewire.js.
+
+Facebook decides which follower/friend profile pictures appear. John McClane uses the device's voice after one tap on Sound off to enable it.

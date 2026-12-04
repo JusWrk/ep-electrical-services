@@ -1,3 +1,4 @@
+import {switchInstall,switchChaseMetres,switchChaseCost,switchScope} from './switch-pricing.js?v=20261204-switch-prices';
 export const roomPoints = [['doubleSockets','Double sockets'],['singleSockets','Single sockets'],['pendants','Pendant points'],['wallPoints','Wall light points'],['spotlights','Spotlights'],['switches','Switch locations'],['tv','TV points'],['phone','Phone points'],['network','Network points']];
 export const emptyRoom = () => ({name:'',method:'chased',...Object.fromEntries(roomPoints.map(([key])=>[key,0])),heating:false,heatingWatts:150,length:0,width:0});
 export function validRoom(room){return !!room&&typeof room.name==='string'&&room.name.trim().length>0&&room.name.length<=80&&['chased','surface'].includes(room.method)&&roomPoints.every(([key])=>((key==='spotlights'&&room[key]===undefined)||(Number.isInteger(room[key])&&room[key]>=0&&room[key]<=100)))&&typeof room.heating==='boolean'&&(room.heatingWatts===undefined||[150,200].includes(room.heatingWatts))&&['length','width'].every(key=>Number.isFinite(room[key])&&room[key]>=0&&room[key]<=100)&&(!room.heating||(room.length>0&&room.width>0));}
@@ -6,7 +7,7 @@ export function roomSummary(room){return roomPoints.filter(([key])=>room[key]>0)
 export const roomMethod = room => room.method==='surface'?'Council spec · surface trunking':'Chased installation';
 
 // Rewire package rates: update here as the pricing matrix develops.
-export const rewireRates = Object.freeze({socket:70,light:60,spotlight:65,switch:60,tv:80,tvChase:3,socketChase:3,switchChase:1.8,surfaceDiscount:0.30,heatingFirst:240,heatingFurther:55,heatingLimit:4000,heatingChase:3});
+export const rewireRates = Object.freeze({socket:70,light:60,spotlight:65,switch:switchInstall,tv:80,tvChase:3,socketChase:3,switchChase:switchChaseMetres,surfaceDiscount:0.30,heatingFirst:240,heatingFurther:55,heatingLimit:4000,heatingChase:3});
 const roundMoney=value=>Math.round((value+Number.EPSILON)*100)/100;
 export function heatingPrice(room){
   const wattsPerMetre=room.heatingWatts??150;
@@ -24,14 +25,14 @@ export function heatingPrice(room){
 export function heatingSummary(room){const h=heatingPrice(room);return `Electric underfloor heating: ${room.length} m × ${room.width} m = ${h.area} m² at ${h.wattsPerMetre} W/m² · ${h.watts} W total · ${h.systems} system${h.systems===1?'':'s'} (maximum 4,000 W each)`;}
 export function roomPrice(room){
   const sockets=room.doubleSockets+room.singleSockets,lights=room.pendants+room.wallPoints;
-  const base=roundMoney(sockets*rewireRates.socket+lights*rewireRates.light+(room.spotlights??0)*rewireRates.spotlight+room.switches*rewireRates.switch+room.tv*rewireRates.tv);
+  const base=roundMoney(sockets*rewireRates.socket+lights*rewireRates.light+(room.spotlights??0)*rewireRates.spotlight+room.switches*(rewireRates.switch+(room.method==='surface'?0:switchChaseCost()))+room.tv*rewireRates.tv);
   const discount=room.method==='surface'?roundMoney(base*rewireRates.surfaceDiscount):0;
   const pending=[...(room.phone?['Phone points']:[]),...(room.network?['Network points']:[]),];
   const heating=heatingPrice(room);
   return {base,discount,heating,total:roundMoney(base-discount+heating.total),pending,chasing:heating.chasing+(room.method==='surface'?0:Math.round((sockets*rewireRates.socketChase+room.switches*rewireRates.switchChase+room.tv*rewireRates.tvChase)*10)/10)};
 }
 export function roomConnections(room){return [room.tv?'TV points return to an amplifier':'',room.network?'Network points return to a network hub or router':'',room.phone?'Phone points run from the master point':''].filter(Boolean);}
-export function roomPriceBasis(room){const price=roomPrice(room);return [roomMethod(room),room.method==='surface'?'30% reduction applied to socket, lighting, switch and TV point installation':'Socket and TV point installation includes up to 3 m chasing per outlet; switch installation includes up to 1.8 m chasing per location',...roomConnections(room),...(room.heating?[`${price.heating.systems} heating circuit${price.heating.systems===1?'':'s'}: each includes a 20 A supply to the skirting board, probe and thermostat installation, and one 3 m chase to the thermostat and mat. Heating package excluded from the surface-trunking reduction`]:[]),...(price.pending.length?[`Quoted separately, excluded from total: ${price.pending.join(', ')}`]:[])].join(' · ');}
+export function roomPriceBasis(room){const price=roomPrice(room);return [roomMethod(room),room.method==='surface'?'30% reduction applied to socket, lighting, switch and TV point installation':'Socket and TV point installation includes up to 3 m chasing per outlet; switch installation includes a 2 m chase, cable containment and making good per location. Any unused drop allowance goes towards chiselling the back box. Add only further routing separately',...roomConnections(room),...(room.heating?[`${price.heating.systems} heating circuit${price.heating.systems===1?'':'s'}: each includes a 20 A supply to the skirting board, probe and thermostat installation, and one 3 m chase to the thermostat and mat. Heating package excluded from the surface-trunking reduction`]:[]),...(price.pending.length?[`Quoted separately, excluded from total: ${price.pending.join(', ')}`]:[])].join(' · ');}
 
 export function rewireTotalLabel(result){const exclusions=[...(result.outdoorPending?['outdoor equipment and fitting']:[]),...(result.kitchenPending?['unpriced commercial fire extras']:[]),...(result.rewirePending?['room extras']:[]),...(result.switchingPending?['switching']:[]),...(result.detectorPending?['unpriced detectors / circuit work']:[])];return (exclusions.length?`Estimated total (excludes ${exclusions.join(' and ')})`:'Estimated total')+(result.gateStartingPrice?' · from (includes gate starting price)':'');}
 

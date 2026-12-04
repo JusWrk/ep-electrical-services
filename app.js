@@ -1,19 +1,19 @@
-import {outdoorRouteStatus} from './outdoor-routes.js?v=20261204-outdoor-routing';
-import {scopeInfoHref} from './scope-info.js?v=20261204-outdoor-routing';
-import {fireWorkAreas,validCustomWorkArea,hasFireWork,workAreaChoices,workAreaMode,rewireWorkArea} from './work-areas.js?v=20261204-outdoor-routing';
-import {kitchenIds,kitchenBases,kitchenItems,replaceKitchenItems,kitchenPictures} from './kitchen-fire.js?v=20261204-outdoor-routing';
-import {gateId,gateArea,replaceGateItem} from './gates.js?v=20261204-outdoor-routing';
-import {replaceCctvItems,cctvCameraId,cctvStorageId} from './cctv.js?v=20261204-outdoor-routing';
-import {securityServices} from './security.js?v=20261204-outdoor-routing';
-import {smokeDetectorIds,replaceSmokePlan,removeSmokeRoom} from './domestic-smoke.js?v=20261204-outdoor-routing';
-import {roomPoints,pointLabel,emptyRoom,validRoom,roomSummary,roomPrice,roomPriceBasis,heatingPrice,rewireTotalLabel,rewireCircuits,rewireCircuitSummary,roomWorkArea} from './rewire.js?v=20261204-outdoor-routing';
-import {projectProgress} from './progress.js?v=20261204-outdoor-routing';
-import {attendanceRequest,attendanceError} from './acceptance.js?v=20261204-outdoor-routing';
-import {indoorSocketIds,outdoorIds,socketIds,isLightingItem,securityLightIds,addProjectSelection,removeProjectSelection} from './project-options.js?v=20261204-outdoor-routing';
-import { lightingGroups, fanItems, lightingItemIds } from './lighting.js?v=20261204-outdoor-routing';
-import { buildQuotePdf } from './quote-pdf.js?v=20261204-outdoor-routing';
-import { data } from './data.js?v=20261204-outdoor-routing';
-import { example, validState, itemDetails, calculate, routeMix, money, jobDetails, quoteItems, normaliseProject, quotationBlocks, selectedRoomWorkArea } from './model.js?v=20261204-route-summary';
+import {outdoorRouteStatus} from './outdoor-routes.js?v=20261204-switch-prices';
+import {scopeInfoHref} from './scope-info.js?v=20261204-switch-prices';
+import {fireWorkAreas,validCustomWorkArea,hasFireWork,workAreaChoices,workAreaMode,rewireWorkArea} from './work-areas.js?v=20261204-switch-prices';
+import {kitchenIds,kitchenBases,kitchenItems,replaceKitchenItems,kitchenPictures} from './kitchen-fire.js?v=20261204-switch-prices';
+import {gateId,gateArea,replaceGateItem} from './gates.js?v=20261204-switch-prices';
+import {replaceCctvItems,cctvCameraId,cctvStorageId} from './cctv.js?v=20261204-switch-prices';
+import {securityServices} from './security.js?v=20261204-switch-prices';
+import {smokeDetectorIds,replaceSmokePlan,removeSmokeRoom} from './domestic-smoke.js?v=20261204-switch-prices';
+import {roomPoints,pointLabel,emptyRoom,validRoom,roomSummary,roomPrice,roomPriceBasis,heatingPrice,rewireTotalLabel,rewireCircuits,rewireCircuitSummary,roomWorkArea} from './rewire.js?v=20261204-switch-prices';
+import {projectProgress} from './progress.js?v=20261204-switch-prices';
+import {attendanceRequest,attendanceError} from './acceptance.js?v=20261204-switch-prices';
+import {indoorSocketIds,outdoorIds,socketIds,isLightingItem,securityLightIds,addProjectSelection,removeProjectSelection} from './project-options.js?v=20261204-switch-prices';
+import { lightingGroups, fanItems, lightingItemIds } from './lighting.js?v=20261204-switch-prices';
+import { buildQuotePdf } from './quote-pdf.js?v=20261204-switch-prices';
+import { data } from './data.js?v=20261204-switch-prices';
+import { example, validState, itemDetails, calculate, routeMix, money, jobDetails, quoteItems, normaliseProject, quotationBlocks, selectedRoomWorkArea } from './model.js?v=20261204-switch-prices';
 const $ = id => document.getElementById(id);
 const defaultRouteIntro=$('route-intro').textContent;
 const servicePhotos = {
@@ -304,8 +304,9 @@ function renderSelection() {
   const alreadyAutomated=service==='automation'&&existing;
   $('add-item').disabled=alreadyAutomated;
   const addedAutomation=auto&&!existing?40:0;
+  const switchAddition=lighting&&$('light-switches').checked?calculate({...state,cart:addProjectSelection(state.cart,item,groupOptions())}).switching-calculate(state).switching:0;
   const label=detail.total===null?'Equipment and fitting price to be agreed; routing additional':alreadyAutomated?'Automation is already included for this group':board?'Package price':service==='automation'?`${item.qty} group${item.qty===1?'':'s'} · £40 each`:`${item.qty} ${item.qty===1?'fitting':'fittings'} · ${money(detail.rate)} each${auto?(existing?' · automation already in this group':' + £40 automation for this group'):''}`;
-  $('selection-price').replaceChildren(element('span',label),element('strong',money(detail.total===null?null:alreadyAutomated?0:detail.total+addedAutomation)));
+  $('selection-price').replaceChildren(element('span',label+(switchAddition?' + switch installation with 2 m chase':'')),element('strong',money(detail.total===null?null:alreadyAutomated?0:detail.total+addedAutomation+switchAddition)));
   renderOutdoorRouting();renderRouteSelectionSummary();
 
 }
@@ -323,7 +324,7 @@ function renderRouteSelectionSummary(){
  if(!routes.length){box.append(element('p','No cable routes selected yet.','small muted'));return;}
  const cart=service==='lights'||service==='automation'?addProjectSelection(state.cart,selectionItem(),groupOptions()):[...state.cart,selectionItem()];
  const draft=calculate({...state,cart}),current=calculate(state);
- const fittingCost=Math.round((draft.fittings-current.fittings)*100)/100;
+ const fittingCost=Math.round((draft.fittings-current.fittings+draft.switching-current.switching)*100)/100;
  box.append(element('strong',`Cable routes selected · ${draft.metres} m across ${routes.length} section${routes.length===1?'':'s'}`));
  costLine(box,'Selected fittings',fittingCost);
  costLine(box,'Shared project cable routes',draft.routing);
@@ -369,7 +370,7 @@ function renderEstimate() {
     const remove=element('button','Remove','remove');remove.type='button';remove.setAttribute('aria-label',`Remove ${detail.name}`);remove.addEventListener('click',()=>{if(smokeDetectorIds.includes(item.id)){removeSmokeDetector(index);}else{state.cart=removeProjectSelection(state.cart,index);}isExample=false;renderEstimate();renderSelection();});row.append(remove);$('cart').append(row);
   });
   for(const room of state.rooms||[]){const row=element('div',undefined,'cart-item');row.append(element('strong',room.name),element('p',roomSummary(room)),element('p',roomPriceBasis(room)),element('strong',money(roomPrice(room).total)));$('cart').append(row);}
-  $('breakdown').replaceChildren();costLine($('breakdown'),'Multiple routes & methods of installation',result.routing);
+  $('breakdown').replaceChildren();if(result.switching)costLine($('breakdown'),'Switch installation & included 2 m chases',result.switching);costLine($('breakdown'),'Multiple routes & methods of installation',result.routing);
   if(state.materials==='extra')costLine($('breakdown'),'Cable materials allowance',result.cable);
   costLine($('breakdown'),'Travel',result.travel);
   if(state.extras)costLine($('breakdown'),'Agreed additional works',state.extras);
@@ -503,7 +504,7 @@ let editingRoom=-1, roomInstallation='chased';
 for(const name of data.areas)$('room-names').append(option(name,name));
 for(const [key,label] of roomPoints){
   const row=element('div',undefined,'room-point'),checkLabel=element('label',undefined,'room-check'),check=element('input'),qtyLabel=element('label',`Quantity · ${label.toLowerCase()}`),qty=element('input');
-  check.type='checkbox';check.id=`room-${key}-enabled`;checkLabel.append(check,document.createTextNode(label));qty.id=`room-${key}`;qty.type='number';qty.min='1';qty.max='100';qty.step='1';qty.value='1';qty.disabled=true;qtyLabel.append(qty);row.append(checkLabel,qtyLabel);const note={spotlights:'£65 each fitted',tv:'Back to an amplifier · includes up to 3 m chasing',network:'Back to a network hub or router · quoted separately',phone:'From the master point · quoted separately'}[key];if(note)row.append(element('p',note,'small muted'));$('room-point-inputs').append(row);
+  check.type='checkbox';check.id=`room-${key}-enabled`;checkLabel.append(check,document.createTextNode(label));qty.id=`room-${key}`;qty.type='number';qty.min='1';qty.max='100';qty.step='1';qty.value='1';qty.disabled=true;qtyLabel.append(qty);row.append(checkLabel,qtyLabel);const note={spotlights:'£65 each fitted',switches:'£135 per chased switch location: £65 switch work plus a 2 m chase and making good. Unused drop allowance covers back-box chiselling.',tv:'Back to an amplifier · includes up to 3 m chasing',network:'Back to a network hub or router · quoted separately',phone:'From the master point · quoted separately'}[key];if(note)row.append(element('p',note,'small muted'));$('room-point-inputs').append(row);
   check.addEventListener('change',()=>{qty.disabled=!check.checked;});
 }
 function heatingFields(){const enabled=$('room-heating').checked;$('room-heating-dimensions').hidden=!enabled;for(const key of ['length','width']){$(`room-${key}`).disabled=!enabled;$(`room-${key}`).required=enabled;}$('room-heating-watts').disabled=!enabled;const h=heatingPrice({heating:enabled,length:Number($('room-length').value),width:Number($('room-width').value),heatingWatts:Number($('room-heating-watts').value)});$('room-heating-area').textContent=`Heated area: ${h.area} m² · ${h.watts} W · ${h.systems} system${h.systems===1?'':'s'} · ${h.chasing} m total heating chase allowance · ${money(h.total)}`;}

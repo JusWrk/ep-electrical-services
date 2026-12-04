@@ -1,4 +1,4 @@
-import {smokeDetectorIds,smokeCircuitId} from './domestic-smoke.js?v=20261204-outdoor-routing';
+import {smokeDetectorIds,smokeCircuitId} from './domestic-smoke.js?v=20261204-switch-prices';
 export const indoorSocketIds = ['2','3','35','36'];
 export const outdoorIds = Array.from({length:16},(_,i)=>String(i+64));
 export const socketIds = [...indoorSocketIds,...outdoorIds];

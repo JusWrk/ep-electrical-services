@@ -1,11 +1,12 @@
-import {outdoorRouteStatus} from './outdoor-routes.js?v=20261204-outdoor-routing';
-import {fireWorkAreas,validCustomWorkArea,hasFireWork,rewireWorkArea} from './work-areas.js?v=20261204-outdoor-routing';
-import {kitchenPictures} from './kitchen-fire.js?v=20261204-outdoor-routing';
-import {validGate,gateArea,gateTypes} from './gates.js?v=20261204-outdoor-routing';
-import {validRoom,roomSummary,roomPrice,roomPriceBasis,rewireTotalLabel,rewireCircuitSummary,rewireCircuits,roomWorkArea} from './rewire.js?v=20261204-outdoor-routing';
-import {socketIds,isLightingItem} from './project-options.js?v=20261204-outdoor-routing';
-import {smokeDetectorIds} from './domestic-smoke.js?v=20261204-outdoor-routing';
-import { data } from './data.js?v=20261204-outdoor-routing';
+import {lightingSwitchLines} from './switch-pricing.js?v=20261204-switch-prices';
+import {outdoorRouteStatus} from './outdoor-routes.js?v=20261204-switch-prices';
+import {fireWorkAreas,validCustomWorkArea,hasFireWork,rewireWorkArea} from './work-areas.js?v=20261204-switch-prices';
+import {kitchenPictures} from './kitchen-fire.js?v=20261204-switch-prices';
+import {validGate,gateArea,gateTypes} from './gates.js?v=20261204-switch-prices';
+import {validRoom,roomSummary,roomPrice,roomPriceBasis,rewireTotalLabel,rewireCircuitSummary,rewireCircuits,roomWorkArea} from './rewire.js?v=20261204-switch-prices';
+import {socketIds,isLightingItem} from './project-options.js?v=20261204-switch-prices';
+import {smokeDetectorIds} from './domestic-smoke.js?v=20261204-switch-prices';
+import { data } from './data.js?v=20261204-switch-prices';
 export const money = value => value===null?'Quote required':new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', maximumFractionDigits: 2 }).format(value);
 export const example = () => ({ version: 1, cart: [], rooms: [], routes: [], location: 0, area: 'Living room', additionalDescription: '', rewireNotes: '', projectType: '', jobReference: '', houseNumber: '', postcode: '', materials: 'included', cableRate: 0, allowance: 0, extras: 0, testing: 0, vat: 0 });
 const finite = (value, min, max) => Number.isFinite(value) && value >= min && value <= max;
@@ -37,7 +38,7 @@ export function itemDetails(item,routes=[]) {
   if(fitting.components)return {name:fitting.name,basis:`Supply and installation included. Includes: ${fitting.components.join(', ')}.`,rate:fitting.supply,total:fitting.supply*item.qty};
   const supply=fitting.customerOnly?'customer':item.supply;
   const group=item.groupName?` · Group: ${item.groupName}`:'';
-  const switches=item.switchesRequired?` · ${item.switchLocations} switch location${item.switchLocations===1?'':'s'} (${item.switchType}); switching quoted separately, excluded from total`:'';
+  const switches=item.switchesRequired?` · ${item.switchLocations} switch location${item.switchLocations===1?'':'s'} (${item.switchType}); switch installation and its 2 m chase are priced once per group in the project total`:'';
   if(item.id==='33')return {name:fitting.name,basis:`£40 per group or cluster${group}`,rate:fitting[supply],total:fitting[supply]*item.qty};
   return { name: fitting.name, basis: `${supply === 'supply' ? 'Juswrk supplied' : 'Customer supplied'}${socketIds.includes(item.id) ? ` · ${item.mode === 'new' ? 'New socket outlet location/s' : 'Front replacement'}` : ''}${group}${switches}`, rate: fitting[supply], total: fitting[supply] * item.qty };
 }
@@ -59,9 +60,10 @@ export function calculate(s) {
   const travel = active ? data.travel[s.location].price : 0;
   const roomLines=(s.rooms||[]).map(room=>({...room,pricing:roomPrice(room)}));
   const roomInstallation=roomLines.reduce((sum,room)=>sum+room.pricing.total,0);
-  const subtotal = roomInstallation + fittings + routing + cable + travel + s.extras + s.testing;
+  const switchLines=lightingSwitchLines(s.cart),switching=switchLines.reduce((sum,line)=>sum+line.total,0);
+  const subtotal = roomInstallation + fittings + switching + routing + cable + travel + s.extras + s.testing;
   const vat = 0;
-  return { outdoorPending:items.some(item=>item.outdoorPending), kitchenPending:items.some(item=>item.kitchenPending), gateStartingPrice:items.some(item=>item.startingPrice), items, routeLines, fittings, routing, metres, cableMetres, cable, travel, subtotal, vat, total: subtotal+vat, active, roomLines, roomInstallation, rewirePending:roomLines.some(room=>room.pricing.pending.length>0), switchingPending:s.cart.some(item=>item.switchesRequired),detectorPending:items.some(item=>item.pending) };
+  return { switching,switchLines,outdoorPending:items.some(item=>item.outdoorPending), kitchenPending:items.some(item=>item.kitchenPending), gateStartingPrice:items.some(item=>item.startingPrice), items, routeLines, fittings, routing, metres, cableMetres, cable, travel, subtotal, vat, total: subtotal+vat, active, roomLines, roomInstallation, rewirePending:roomLines.some(room=>room.pricing.pending.length>0), switchingPending:false,detectorPending:items.some(item=>item.pending) };
 }
 
 export function routeMix(routes) {
@@ -125,6 +127,7 @@ export function quotationBlocks(s, date=new Date().toLocaleDateString('en-GB')) 
     const name=`${item.qty} × ${d.name}`;
     blocks.push({kind:'item',name,basis:d.basis,price:d.total,item,text:`${name}\n${d.basis}\n${money(d.total)}`,pictures:kitchenPictures(item),socketId:item.type==='fitting'&&socketIds.includes(item.id)?item.id:undefined,qty:item.qty});
   }
+  for(const line of result.switchLines)blocks.push({kind:'item',name:line.name,basis:line.basis,price:line.total,text:`${line.name}\n${line.basis}\n${money(line.total)}`});
   const outdoorRoute=outdoorRouteStatus(s);
   if(outdoorRoute.required)blocks.push({kind:'heading',text:'Outdoor power supply & routes'},{text:`Powered from ${outdoorRoute.distance} metres away via the routes below. ${outdoorRoute.message}`});
   const routes=routeMix(result.routeLines);
