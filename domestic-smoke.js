@@ -1,4 +1,4 @@
-import {data} from './data.js?v=20261204-switch-prices';
+import {data} from './data.js?v=20261205-cable-install';
 export const smokeDetectorIds=['41','42','43','46','44'];
 export const smokeCircuitId='45';
 const systemKey=name=>(name||'').trim().toLowerCase();

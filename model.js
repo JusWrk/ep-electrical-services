@@ -1,20 +1,22 @@
-import {lightingSwitchLines} from './switch-pricing.js?v=20261204-switch-prices';
-import {outdoorRouteStatus} from './outdoor-routes.js?v=20261204-switch-prices';
-import {fireWorkAreas,validCustomWorkArea,hasFireWork,rewireWorkArea} from './work-areas.js?v=20261204-switch-prices';
-import {kitchenPictures} from './kitchen-fire.js?v=20261204-switch-prices';
-import {validGate,gateArea,gateTypes} from './gates.js?v=20261204-switch-prices';
-import {validRoom,roomSummary,roomPrice,roomPriceBasis,rewireTotalLabel,rewireCircuitSummary,rewireCircuits,roomWorkArea} from './rewire.js?v=20261204-switch-prices';
-import {socketIds,isLightingItem} from './project-options.js?v=20261204-switch-prices';
-import {smokeDetectorIds} from './domestic-smoke.js?v=20261204-switch-prices';
-import { data } from './data.js?v=20261204-switch-prices';
+import {validCableItem,cableDetails,cableDeliveryDetails,cableById,isCableSupplyOnly,cableCosts,cableRouteDescription} from './cable-supply.js?v=20261205-cable-install';
+import {lightingSwitchLines} from './switch-pricing.js?v=20261205-cable-install';
+import {outdoorRouteStatus} from './outdoor-routes.js?v=20261205-cable-install';
+import {fireWorkAreas,validCustomWorkArea,hasFireWork,rewireWorkArea} from './work-areas.js?v=20261205-cable-install';
+import {kitchenPictures} from './kitchen-fire.js?v=20261205-cable-install';
+import {validGate,gateArea,gateTypes} from './gates.js?v=20261205-cable-install';
+import {validRoom,roomSummary,roomPrice,roomPriceBasis,rewireTotalLabel,rewireCircuitSummary,rewireCircuits,roomWorkArea} from './rewire.js?v=20261205-cable-install';
+import {socketIds,isLightingItem} from './project-options.js?v=20261205-cable-install';
+import {smokeDetectorIds} from './domestic-smoke.js?v=20261205-cable-install';
+import { data } from './data.js?v=20261205-cable-install';
 export const money = value => value===null?'Quote required':new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', maximumFractionDigits: 2 }).format(value);
 export const example = () => ({ version: 1, cart: [], rooms: [], routes: [], location: 0, area: 'Living room', additionalDescription: '', rewireNotes: '', projectType: '', jobReference: '', houseNumber: '', postcode: '', materials: 'included', cableRate: 0, allowance: 0, extras: 0, testing: 0, vat: 0 });
 const finite = (value, min, max) => Number.isFinite(value) && value >= min && value <= max;
 export function validState(s) {
-  return s?.version === 1 && (s.outdoorSupplyDistance===undefined||finite(s.outdoorSupplyDistance,0,10000)) && (s.customWorkArea===undefined||typeof s.customWorkArea==='boolean') && (s.rooms===undefined||(Array.isArray(s.rooms)&&s.rooms.length<=40&&s.rooms.every(validRoom))) && ['additionalDescription','rewireNotes'].every(k=>s[k]===undefined||(typeof s[k]==='string'&&s[k].length<=1000)) && (s.projectType===undefined||['','rewire'].includes(s.projectType)) && ['jobReference','houseNumber','postcode'].every(k=>s[k]===undefined||(typeof s[k]==='string'&&s[k].length<=(k==='postcode'?12:100))) && Array.isArray(s.cart) && s.cart.length <= 50 && s.cart.every(i => validOptions(i) && Number.isInteger(i.qty) && finite(i.qty, 1, 100) && (i.type === 'board' ? data.boards.some(b => b.ways === i.ways && b.ways <= 21) : i.type === 'fitting' && data.fixed.some(f => f.id === i.id && (!f.customerOnly || i.supply === 'customer') && (!f.supplyOnly || i.supply === 'supply')) && ['supply','customer'].includes(i.supply) && ['new','replace'].includes(i.mode))) && Array.isArray(s.routes) && s.routes.length <= 30 && s.routes.every(r => data.routes.some(d => d.id === r.id) && finite(r.metres, 0, 10000) && Number.isInteger(r.cables) && finite(r.cables,1,100)) && Number.isInteger(s.location) && data.travel[s.location] && (data.areas.includes(s.area)||(s.projectType==='rewire'&&s.area===rewireWorkArea)||fireWorkAreas.includes(s.area)||validCustomWorkArea(s)||(!!selectedRoomWorkArea(s)&&s.area===selectedRoomWorkArea(s))) && ['included','extra'].includes(s.materials) && ['cableRate','allowance','extras','testing','vat'].every(k => finite(s[k],0,k==='vat'?100:100000));
+  return s?.version === 1 && (s.cableDelivery===undefined||['local','uk'].includes(s.cableDelivery)) && (s.outdoorSupplyDistance===undefined||finite(s.outdoorSupplyDistance,0,10000)) && (s.customWorkArea===undefined||typeof s.customWorkArea==='boolean') && (s.rooms===undefined||(Array.isArray(s.rooms)&&s.rooms.length<=40&&s.rooms.every(validRoom))) && ['additionalDescription','rewireNotes'].every(k=>s[k]===undefined||(typeof s[k]==='string'&&s[k].length<=1000)) && (s.projectType===undefined||['','rewire'].includes(s.projectType)) && ['jobReference','houseNumber','postcode'].every(k=>s[k]===undefined||(typeof s[k]==='string'&&s[k].length<=(k==='postcode'?12:100))) && Array.isArray(s.cart) && s.cart.length <= 50 && s.cart.every(i => validOptions(i) && Number.isInteger(i.qty) && finite(i.qty, 1, 100) && (i.type === 'cable' ? validCableItem(i) : i.type === 'board' ? data.boards.some(b => b.ways === i.ways && b.ways <= 21) : i.type === 'fitting' && data.fixed.some(f => f.id === i.id && (!f.customerOnly || i.supply === 'customer') && (!f.supplyOnly || i.supply === 'supply')) && ['supply','customer'].includes(i.supply) && ['new','replace'].includes(i.mode))) && Array.isArray(s.routes) && s.routes.length <= 30 && s.routes.every(r => data.routes.some(d => d.id === r.id) && finite(r.metres, 0, 10000) && Number.isInteger(r.cables) && finite(r.cables,1,100)) && Number.isInteger(s.location) && data.travel[s.location] && (data.areas.includes(s.area)||(s.projectType==='rewire'&&s.area===rewireWorkArea)||fireWorkAreas.includes(s.area)||validCustomWorkArea(s)||(!!selectedRoomWorkArea(s)&&s.area===selectedRoomWorkArea(s))) && ['included','extra'].includes(s.materials) && ['cableRate','allowance','extras','testing','vat'].every(k => finite(s[k],0,k==='vat'?100:100000));
 }
 function validOptions(i){return (i.id!=='49'||validGate(i))&&(i.id!=='48'||(Number.isInteger(i.storageTB)&&finite(i.storageTB,1,100)&&i.qty===1))&&(i.roomName===undefined||(typeof i.roomName==='string'&&i.roomName.trim().length>0&&i.roomName.length<=80))&&(i.routeKey===undefined||(typeof i.routeKey==='string'&&i.routeKey.length>0&&i.routeKey.length<=100))&&(i.groupName===undefined||(typeof i.groupName==='string'&&i.groupName.length<=80))&&(!smokeDetectorIds.includes(i.id)||(typeof i.groupName==='string'&&i.groupName.trim().length>0&&['wired','wireless'].includes(i.interlink)&&['new','existing','confirm'].includes(i.circuit)&&['supply','previous'].includes(i.connection)))&&(i.switchesRequired===undefined||typeof i.switchesRequired==='boolean')&&(!i.switchesRequired||(isLightingItem(i.id)&&Number.isInteger(i.switchLocations)&&finite(i.switchLocations,1,10)&&['Standard','Dimmer','Smart'].includes(i.switchType)));}
 export function itemDetails(item,routes=[]) {
+  if (item.type === 'cable') return cableDetails(item);
   if (item.type === 'board') {
     const board = data.boards.find(b => b.ways === item.ways);
     return { name: `${board.ways}-way RCBO fuseboard`, basis: 'Supply, installation, testing & certification included', rate: board.price, total: board.price * item.qty };
@@ -57,13 +59,15 @@ export function calculate(s) {
   const cableMetres = routeLines.reduce((sum,r) => sum + r.metres*r.cables,0) + s.allowance;
   const cable = s.materials === 'extra' ? s.cableRate : 0;
   const active = (s.rooms?.length||0)>0 || s.cart.length > 0 || metres > 0 || s.extras > 0 || s.testing > 0;
-  const travel = active ? data.travel[s.location].price : 0;
+  const hasInstallation=(s.rooms?.length||0)>0||s.cart.some(i=>i.type!=='cable'||i.cableService==='install')||metres>0||s.extras>0||s.testing>0;
+  const travel = hasInstallation ? data.travel[s.location].price : 0;
+  const delivery=cableDeliveryDetails(s).price;
   const roomLines=(s.rooms||[]).map(room=>({...room,pricing:roomPrice(room)}));
   const roomInstallation=roomLines.reduce((sum,room)=>sum+room.pricing.total,0);
   const switchLines=lightingSwitchLines(s.cart),switching=switchLines.reduce((sum,line)=>sum+line.total,0);
-  const subtotal = roomInstallation + fittings + switching + routing + cable + travel + s.extras + s.testing;
+  const subtotal = roomInstallation + fittings + switching + routing + cable + travel + s.extras + s.testing + delivery;
   const vat = 0;
-  return { switching,switchLines,outdoorPending:items.some(item=>item.outdoorPending), kitchenPending:items.some(item=>item.kitchenPending), gateStartingPrice:items.some(item=>item.startingPrice), items, routeLines, fittings, routing, metres, cableMetres, cable, travel, subtotal, vat, total: subtotal+vat, active, roomLines, roomInstallation, rewirePending:roomLines.some(room=>room.pricing.pending.length>0), switchingPending:false,detectorPending:items.some(item=>item.pending) };
+  return { delivery,switching,switchLines,outdoorPending:items.some(item=>item.outdoorPending), kitchenPending:items.some(item=>item.kitchenPending), gateStartingPrice:items.some(item=>item.startingPrice), items, routeLines, fittings, routing, metres, cableMetres, cable, travel, subtotal, vat, total: subtotal+vat, active, roomLines, roomInstallation, rewirePending:roomLines.some(room=>room.pricing.pending.length>0), switchingPending:false,detectorPending:items.some(item=>item.pending) };
 }
 
 export function routeMix(routes) {
@@ -107,7 +111,7 @@ export function normaliseProject(s) {
 }
 
 export function quotationBlocks(s, date=new Date().toLocaleDateString('en-GB')) {
-  const result=calculate(s), blocks=[{text:`${data.travel[s.location].name} · ${selectedRoomWorkArea(s)||s.area} · ${date}`},...jobDetails(s).map(text=>({text}))];
+  const result=calculate(s), blocks=[{text:isCableSupplyOnly(s)?`Cable supply · ${cableDeliveryDetails(s).name} · ${date}`:`${data.travel[s.location].name} · ${selectedRoomWorkArea(s)||s.area} · ${date}`},...jobDetails(s).map(text=>({text}))];
   if(s.projectType==='rewire')blocks.push({text:'House rewire scope · subject to survey and complete design confirmation'});
   if(s.rewireNotes)blocks.push({text:`House rewire notes: ${s.rewireNotes}`});
   if(s.rooms?.length){
@@ -124,9 +128,17 @@ export function quotationBlocks(s, date=new Date().toLocaleDateString('en-GB')) 
   for(const item of quoteItems(s.cart)){
     const d=itemDetails(item,s.routes);
     const procurement=data.fixed.find(f=>f.id===item.id);if(procurement?.category==='outdoor')d.basis+=` Purchasing reference: ${procurement.manufacturer} · ${procurement.mpn} · Rexel ${procurement.supplierCode} · ${procurement.supplierUrl}`;
+    if(item.type==='cable'){const c=cableById(item.cableId);d.basis+=` Purchasing specification: ${c.sku}. Benchmark source: ${c.sourceUrl}.${c.imageExact?` Matching Rexel specification reference: ${c.imageCode}; confirm the current product specification when purchasing.`:''}`;}
+    if(item.type==='cable'&&item.cableService==='install'){
+      const cost=cableCosts(item),c=cableById(item.cableId);
+      const lines=[{name:`${item.qty} × ${c.name} · ${item.metres} m cut length · cable supply`,basis:`${item.qty*item.metres} m total at ${money(c.price)}/m. Purchasing specification: ${c.sku}. Benchmark source: ${c.sourceUrl}.`+(c.imageExact?` Matching Rexel specification reference: ${c.imageCode}.`:''),price:cost.supply,item},{name:`Cable installation routes · ${c.name}`,basis:`${item.qty} run(s), each: ${cableRouteDescription(item)}. These routes are included once here, separately from any other project routes.`,price:cost.routing},{name:`Cable termination · ${cost.terminationName}`,basis:`${item.qty} termination package(s), one per cable length. Final connections and device specification confirmed before work.`,price:cost.termination}];
+      for(const line of lines)blocks.push({kind:'item',...line,text:`${line.name}\n${line.basis}\n${money(line.price)}`});
+      continue;
+    }
     const name=`${item.qty} × ${d.name}`;
     blocks.push({kind:'item',name,basis:d.basis,price:d.total,item,text:`${name}\n${d.basis}\n${money(d.total)}`,pictures:kitchenPictures(item),socketId:item.type==='fitting'&&socketIds.includes(item.id)?item.id:undefined,qty:item.qty});
   }
+  if(s.cart.some(i=>i.type==='cable')){const d=cableDeliveryDetails(s);blocks.push({kind:'item',name:d.name,basis:d.basis,price:d.price,text:`${d.name}\n${d.basis}\n${money(d.price)}`});}
   for(const line of result.switchLines)blocks.push({kind:'item',name:line.name,basis:line.basis,price:line.total,text:`${line.name}\n${line.basis}\n${money(line.total)}`});
   const outdoorRoute=outdoorRouteStatus(s);
   if(outdoorRoute.required)blocks.push({kind:'heading',text:'Outdoor power supply & routes'},{text:`Powered from ${outdoorRoute.distance} metres away via the routes below. ${outdoorRoute.message}`});

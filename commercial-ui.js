@@ -1,4 +1,4 @@
-import {commercialPrice,commercialSummary} from './commercial-pricing.js?v=20261204-switch-prices';
+import {commercialPrice,commercialSummary} from './commercial-pricing.js?v=20261205-cable-install';
 const circuits=document.getElementById('commercial-circuits'),plan=document.getElementById('commercial-plan'),output=document.getElementById('commercial-result'),enquire=document.getElementById('commercial-enquire');
 const money=value=>new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP',maximumFractionDigits:0}).format(value);
 function render(){

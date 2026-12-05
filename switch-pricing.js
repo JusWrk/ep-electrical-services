@@ -1,4 +1,4 @@
-import {data} from './data.js?v=20261204-switch-prices';
+import {data} from './data.js?v=20261205-cable-install';
 export const switchInstall=65,switchChaseMetres=2;
 export const switchChaseCost=()=>switchChaseMetres*data.routes.find(route=>route.id==='6').rate;
 export const switchUnitPrice=()=>switchInstall+switchChaseCost();

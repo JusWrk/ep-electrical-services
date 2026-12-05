@@ -43,10 +43,12 @@ export async function buildQuotePdf(PDFLib, quote, logoBytes) {
   const socketImages={};
   for(const [id,bytes] of Object.entries(quote.socketImages||{}))socketImages[id]=await pdf.embedJpg(bytes);
   const fireImages={};for(const [key,bytes] of Object.entries(quote.fireImages||{}))fireImages[key]=await pdf.embedJpg(bytes);
+  const cableImages={};for(const [key,bytes] of Object.entries(quote.cableImages||{}))cableImages[key]=await pdf.embedJpg(bytes);
   for(const block of quote.blocks){
     const text=typeof block==='string'?block:block.text;
     paragraph(text,{font:text.startsWith('Estimated total')?bold:regular,size:text.startsWith('Estimated total')?15:11,gap:13});
     for(const group of block.pictures||[]){paragraph(`${group.qty} x ${group.name}`,{size:9,gap:3});const image=fireImages[group.key];if(image&&['kit','mounting-montage'].includes(group.key)){if(y<265)newPage();page.drawImage(image,{x:44,y:y-160,width:160,height:160});y-=174;}else if(image){const count=Math.min(group.qty,40);for(let start=0;start<count;start+=10){if(y<135)newPage();for(let n=start;n<Math.min(start+10,count);n++)page.drawImage(image,{x:44+(n-start)*46,y:y-40+(40-image.height*Math.min(40/image.width,40/image.height))/2,width:image.width*Math.min(40/image.width,40/image.height),height:image.height*Math.min(40/image.width,40/image.height)});y-=48;}if(group.qty>40)paragraph(`+ ${group.qty-40} more`,{size:9});}}
+    const cablePicture=cableImages[block.item?.cableId];if(cablePicture){if(y<170)newPage();const scale=Math.min(100/cablePicture.width,70/cablePicture.height);page.drawImage(cablePicture,{x:44,y:y-70,width:cablePicture.width*scale,height:cablePicture.height*scale});y-=80;}
     const picture=socketImages[block.socketId];
     if(picture){
       const count=Math.min(block.qty,40);

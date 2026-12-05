@@ -1,13 +1,14 @@
-JUSWRK ELECTRIX FULL SITE REFRESH - VERSION 92 - 4 DECEMBER 2026
+JUSWRK ELECTRIX - FULL SITE UPDATE v96 - 5 December 2026
 
-Extract this ZIP and upload its CONTENTS to the root of your existing GitHub Pages repository. Replace matching files, then COMMIT. index.html and assets/ belong alongside each other. Keep your existing Pages branch/root settings and any CNAME file for a custom domain. Refresh once GitHub finishes publishing; clear the site's cache if an older page appears.
+Includes the complete site, cable range installation guidance, supply-only / supply-and-install selector, attached cable installation routes using the routing matrix, termination packages, 5% gross margin, JPEG category images, delivery options and guide-only load calculator.
 
-Includes all current pages, product images and pricing, Facebook Page widget, socket mode toggle, cable routing summary and allowance validation, quote/PDF output, header layout and festive visitors.
+Termination packages per cable run: JB to JB 35 GBP; JB to RCBO 55 GBP; supply to isolator 260 GBP; supply to fused isolator 310 GBP. Routing and termination repeat per cable length and are included once with that entry.
 
-SWITCH PRICING
-Standard, Dimmer and Smart lighting switch locations: GBP65 switch work plus GBP70 for a 2m chase at the existing wall-chasing rate, giving GBP135 per chased location. Includes cable containment and making good. Unused drop allowance goes towards chiselling the back box. Do not enter the same included 2m chase again in the route builder; add further routing only.
-Lighting switch locations are charged once per named lighting group, even where the group includes more than one fitting type. Rewire switches use the same GBP65 base plus the 2m chase. The existing council-spec surface option omits chasing and retains the 30 percent room-point saving.
+1. Extract this ZIP. Upload its CONTENTS to the GitHub Pages publishing folder, with index.html at the root. Do not upload the outer folder or just the ZIP.
+2. Replace matching site files and keep assets beside index.html.
+3. Keep an existing CNAME file if using a custom domain.
+4. COMMIT the uploaded files, then allow GitHub Pages to deploy.
+5. Refresh after deployment; application module version strings are updated.
 
-New shared pricing source: switch-pricing.js. General catalogue: data.js/data.json. Rewire rules: rewire.js.
-
-Facebook decides which follower/friend profile pictures appear. John McClane uses the device's voice after one tap on Sound off to enable it.
+Saved ready to publish. Creating this package does not update GitHub Pages or the live preview.
+See CABLE-SUPPLY-NOTES.md for price policy, sources and calculator/installation limitations.
